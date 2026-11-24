@@ -10,5 +10,5 @@ const meta = {
 export default meta;
 
 export const Default = {
-  args: {},
+  args: {children: 'Card'},
 } satisfies StoryObj<typeof meta>;

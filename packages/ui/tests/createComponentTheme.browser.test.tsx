@@ -59,18 +59,10 @@ describe(createComponentTheme, () => {
     }
 
     describe.each([
-      [{type: 'solid'} as const, 'p-4 bg-primary-50 text-white h-6 opacity-100'],
-      [{size: 'medium'} as const, 'p-4 bg-primary-50 text-white h-6 opacity-100'],
-      [{enabled: true} as const, 'p-4 bg-primary-50 text-white h-6 opacity-100'],
+      [{} as const, 'p-4 bg-primary-50 text-white h-6 opacity-100'],
       [{enabled: false} as const, 'p-4 bg-primary-50 text-white h-6 opacity-40'],
-      [
-        {type: 'solid', size: 'medium', enabled: false} as const,
-        'p-4 bg-primary-50 text-white h-6 opacity-40',
-      ],
-      [
-        {type: 'solid', size: 'small', enabled: false} as const,
-        'bg-primary-50 text-white opacity-50 h-4 p-2',
-      ],
+      [{size: 'large', enabled: false} as const, 'p-4 bg-primary-50 text-white h-7 opacity-40'],
+      [{size: 'small', enabled: false} as const, 'bg-primary-50 text-white opacity-50 h-4 p-2'],
     ])('%o', (options, expected) => {
       test(`returns ${expected}`, async () => {
         await render(
@@ -178,21 +170,7 @@ describe(createComponentTheme, () => {
 
     describe.each([
       [
-        {type: 'solid'} as const,
-        [
-          'p-4 rounded-2 bg-primary-50 text-white h-6 opacity-100',
-          'absolute bg-white text-primary-50 top-2 opacity-100',
-        ],
-      ],
-      [
-        {size: 'medium'} as const,
-        [
-          'p-4 rounded-2 bg-primary-50 text-white h-6 opacity-100',
-          'absolute bg-white text-primary-50 top-2 opacity-100',
-        ],
-      ],
-      [
-        {enabled: true} as const,
+        {} as const,
         [
           'p-4 rounded-2 bg-primary-50 text-white h-6 opacity-100',
           'absolute bg-white text-primary-50 top-2 opacity-100',
@@ -206,14 +184,14 @@ describe(createComponentTheme, () => {
         ],
       ],
       [
-        {type: 'solid', size: 'medium', enabled: false} as const,
+        {size: 'large', enabled: false} as const,
         [
-          'p-4 bg-primary-50 text-white h-6 rounded-1 opacity-40',
-          'absolute bg-white text-primary-50 top-2 opacity-40',
+          'p-4 bg-primary-50 text-white h-7 rounded-1 opacity-40',
+          'absolute bg-white text-primary-50 top-3 opacity-40',
         ],
       ],
       [
-        {type: 'solid', size: 'small', enabled: false} as const,
+        {size: 'small', enabled: false} as const,
         [
           'bg-primary-50 text-white opacity-50 rounded-1 h-4 p-2',
           'absolute bg-white text-primary-50 opacity-50 top-4',

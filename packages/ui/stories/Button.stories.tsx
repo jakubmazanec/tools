@@ -96,6 +96,14 @@ export const DisabledText = {
   },
 } satisfies StoryObj<typeof meta>;
 
+export const Pending = {
+  args: {
+    submit: true,
+    idle: false,
+    children: 'Pending',
+  },
+} satisfies StoryObj<typeof meta>;
+
 export const WithIcon = {
   args: {
     variant: 'solid',
@@ -183,4 +191,8 @@ export const OutlineWithSpinner = {
 
 export const CustomElement = {
   args: {children: 'Custom element', as: 'a', href: 'https://mazanec.dev'},
+} satisfies StoryObj<typeof meta>;
+
+export const DisabledLink = {
+  args: {children: 'Disabled link', as: 'a', href: 'https://mazanec.dev', disabled: true},
 } satisfies StoryObj<typeof meta>;

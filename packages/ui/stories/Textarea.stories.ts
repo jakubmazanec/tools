@@ -16,3 +16,7 @@ export const Default = {
 export const Disabled = {
   args: {disabled: true},
 } satisfies StoryObj<typeof meta>;
+
+export const Invalid = {
+  args: {invalid: true},
+} satisfies StoryObj<typeof meta>;

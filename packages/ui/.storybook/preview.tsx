@@ -30,13 +30,14 @@ const preview: Preview = {
     ),
     (Story, context) => {
       let [, setArgs] = useArgs<typeof context.args>();
+      let controlledArg = ['value', 'checked'].find((arg) => context.argTypes[arg]);
 
-      if (context.argTypes.value && context.argTypes.onChange) {
-        let onChange = (value: string) => {
+      if (controlledArg && context.argTypes.onChange) {
+        let onChange = (value: unknown) => {
           // eslint-disable-next-line @typescript-eslint/no-unsafe-call -- `any` comes from Storybook, cannot be changed
           context.args.onChange?.(value);
 
-          setArgs({value});
+          setArgs({[controlledArg]: value});
         };
 
         return <Story args={{...context.args, onChange}} />;

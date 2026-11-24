@@ -1,13 +1,9 @@
-import {Meta, Source} from '@storybook/addon-docs/blocks';
+import {Canvas, Meta} from '@storybook/addon-docs/blocks';
 
-import {createTailwindConfig} from '../source/development.ts';
-import {ThemeProvider, defaultTheme} from '../source/theme.ts';
-import {Example} from './Forms.tsx';
+import * as FormsStories from './Forms.stories.ts';
 
-<Meta title="Components/Forms" />
+<Meta of={FormsStories} />
 
 # Forms
 
-<ThemeProvider theme={defaultTheme}>
-  <Example />
-</ThemeProvider>
+<Canvas of={FormsStories.Default} />

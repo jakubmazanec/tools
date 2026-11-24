@@ -6,8 +6,8 @@ const meta = {
   title: 'Components/Radio',
   component: Radio,
   decorators: [
-    (Story) => (
-      <RadioGroup>
+    (Story, {parameters}) => (
+      <RadioGroup invalid={parameters.invalid === true}>
         <Story />
       </RadioGroup>
     ),
@@ -22,4 +22,9 @@ export const Default = {
 
 export const Disabled = {
   args: {value: '', disabled: true},
+} satisfies StoryObj<typeof meta>;
+
+export const Invalid = {
+  args: {value: ''},
+  parameters: {invalid: true},
 } satisfies StoryObj<typeof meta>;

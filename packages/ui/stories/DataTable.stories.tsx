@@ -16,94 +16,95 @@ export default meta;
 
 const DEFAULT_PAGE_SIZE = 50;
 let columnHelper = createColumnHelper<Person>();
+let columns = [
+  columnHelper.accessor('firstName', {
+    header: 'First name',
+    size: 150,
+    meta: {
+      filterVariant: 'text',
+    },
+  }),
+  columnHelper.accessor('lastName', {
+    header: 'Last name',
+    meta: {
+      filterVariant: 'text',
+    },
+  }),
+  columnHelper.accessor('age', {
+    header: 'Age',
+    size: 100,
+    meta: {
+      filterVariant: 'range',
+    },
+  }),
+  columnHelper.accessor('visits', {
+    header: 'Visits',
+    sortUndefined: 'last',
+    meta: {
+      filterVariant: 'range',
+    },
+  }),
+  columnHelper.accessor('visitedAt', {
+    header: 'Visited at',
+    size: 300,
+    cell: ({cell}) => {
+      let value = cell.getValue();
+
+      if (!value) {
+        return null;
+      }
+
+      return formatDateTime(value.toString(), {
+        locale: 'en-US',
+        dateStyle: 'long',
+        timeStyle: 'medium',
+      });
+    },
+  }),
+  columnHelper.accessor('status', {
+    header: 'Status',
+    size: 200,
+    cell: ({cell}) => {
+      let value = cell.getValue();
+
+      if (value === 'in-progress') {
+        return 'In progress';
+      }
+
+      if (value === 'not-started') {
+        return 'Not started';
+      }
+
+      return 'Done';
+    },
+    meta: {
+      filterVariant: 'select',
+    },
+  }),
+  columnHelper.accessor('progress', {
+    header: 'Progress',
+    meta: {
+      filterVariant: 'range',
+    },
+    cell: ({cell}) => {
+      let value = cell.getValue();
+
+      if (!value) {
+        return null;
+      }
+
+      return `${formatNumber(value * 100, {
+        locale: 'en-US',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })} %`;
+    },
+  }),
+];
 
 export const Example = {
   args: {
-    columns: [
-      columnHelper.accessor('firstName', {
-        header: 'First name',
-        size: 150,
-        meta: {
-          filterVariant: 'text',
-        },
-      }),
-      columnHelper.accessor('lastName', {
-        header: 'Last name',
-        meta: {
-          filterVariant: 'text',
-        },
-      }),
-      columnHelper.accessor('age', {
-        header: 'Age',
-        size: 100,
-        meta: {
-          filterVariant: 'range',
-        },
-      }),
-      columnHelper.accessor('visits', {
-        header: 'Visits',
-        sortUndefined: 'last',
-        meta: {
-          filterVariant: 'range',
-        },
-      }),
-      columnHelper.accessor('visitedAt', {
-        header: 'Visited at',
-        size: 300,
-        cell: ({cell}) => {
-          let value = cell.getValue();
-
-          if (!value) {
-            return null;
-          }
-
-          return formatDateTime(value.toString(), {
-            locale: 'en-US',
-            dateStyle: 'long',
-            timeStyle: 'medium',
-          });
-        },
-      }),
-      columnHelper.accessor('status', {
-        header: 'Status',
-        size: 200,
-        cell: ({cell}) => {
-          let value = cell.getValue();
-
-          if (value === 'in-progress') {
-            return 'In progress';
-          }
-
-          if (value === 'not-started') {
-            return 'Not started';
-          }
-
-          return 'Done';
-        },
-        meta: {
-          filterVariant: 'select',
-        },
-      }),
-      columnHelper.accessor('progress', {
-        header: 'Progress',
-        meta: {
-          filterVariant: 'range',
-        },
-        cell: ({cell}) => {
-          let value = cell.getValue();
-
-          if (!value) {
-            return null;
-          }
-
-          return `${formatNumber(value * 100, {
-            locale: 'en-US',
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })} %`;
-        },
-      }),
-    ],
+    columns,
     data,
     clientPagination: true,
     clientSorting: true,
@@ -145,91 +146,7 @@ export const Example = {
 
 export const MinimalExample = {
   args: {
-    columns: [
-      columnHelper.accessor('firstName', {
-        header: 'First name',
-        size: 150,
-        meta: {
-          filterVariant: 'text',
-        },
-      }),
-      columnHelper.accessor('lastName', {
-        header: 'Last name',
-        meta: {
-          filterVariant: 'text',
-        },
-      }),
-      columnHelper.accessor('age', {
-        header: 'Age',
-        size: 100,
-        meta: {
-          filterVariant: 'range',
-        },
-      }),
-      columnHelper.accessor('visits', {
-        header: 'Visits',
-        sortUndefined: 'last',
-        meta: {
-          filterVariant: 'range',
-        },
-      }),
-      columnHelper.accessor('visitedAt', {
-        header: 'Visited at',
-        size: 300,
-        cell: ({cell}) => {
-          let value = cell.getValue();
-
-          if (!value) {
-            return null;
-          }
-
-          return formatDateTime(value.toString(), {
-            locale: 'en-US',
-            dateStyle: 'long',
-            timeStyle: 'medium',
-          });
-        },
-      }),
-      columnHelper.accessor('status', {
-        header: 'Status',
-        size: 200,
-        cell: ({cell}) => {
-          let value = cell.getValue();
-
-          if (value === 'in-progress') {
-            return 'In progress';
-          }
-
-          if (value === 'not-started') {
-            return 'Not started';
-          }
-
-          return 'Done';
-        },
-        meta: {
-          filterVariant: 'select',
-        },
-      }),
-      columnHelper.accessor('progress', {
-        header: 'Progress',
-        meta: {
-          filterVariant: 'range',
-        },
-        cell: ({cell}) => {
-          let value = cell.getValue();
-
-          if (!value) {
-            return null;
-          }
-
-          return `${formatNumber(value * 100, {
-            locale: 'en-US',
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })} %`;
-        },
-      }),
-    ],
+    columns,
     data,
     clientPagination: true,
     hidePagination: true,
@@ -249,91 +166,7 @@ export const MinimalExample = {
 
 export const ControlledExample = {
   args: {
-    columns: [
-      columnHelper.accessor('firstName', {
-        header: 'First name',
-        size: 150,
-        meta: {
-          filterVariant: 'text',
-        },
-      }),
-      columnHelper.accessor('lastName', {
-        header: 'Last name',
-        meta: {
-          filterVariant: 'text',
-        },
-      }),
-      columnHelper.accessor('age', {
-        header: 'Age',
-        size: 100,
-        meta: {
-          filterVariant: 'range',
-        },
-      }),
-      columnHelper.accessor('visits', {
-        header: 'Visits',
-        sortUndefined: 'last',
-        meta: {
-          filterVariant: 'range',
-        },
-      }),
-      columnHelper.accessor('visitedAt', {
-        header: 'Visited at',
-        size: 300,
-        cell: ({cell}) => {
-          let value = cell.getValue();
-
-          if (!value) {
-            return null;
-          }
-
-          return formatDateTime(value.toString(), {
-            locale: 'en-US',
-            dateStyle: 'long',
-            timeStyle: 'medium',
-          });
-        },
-      }),
-      columnHelper.accessor('status', {
-        header: 'Status',
-        size: 200,
-        cell: ({cell}) => {
-          let value = cell.getValue();
-
-          if (value === 'in-progress') {
-            return 'In progress';
-          }
-
-          if (value === 'not-started') {
-            return 'Not started';
-          }
-
-          return 'Done';
-        },
-        meta: {
-          filterVariant: 'select',
-        },
-      }),
-      columnHelper.accessor('progress', {
-        header: 'Progress',
-        meta: {
-          filterVariant: 'range',
-        },
-        cell: ({cell}) => {
-          let value = cell.getValue();
-
-          if (!value) {
-            return null;
-          }
-
-          return `${formatNumber(value * 100, {
-            locale: 'en-US',
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })} %`;
-        },
-      }),
-    ],
+    columns,
     data,
     pagination: {
       page: 1,
@@ -388,10 +221,23 @@ export const ControlledExample = {
   // eslint-disable-next-line func-name-matching -- needed so `Render` is treated as a React component and `useArgs` doesn't trigger hooks-realated linting rules
   render: function Render(args) {
     let [{pagination, sorting, filters, search}, updateArgs] = useArgs<typeof args>();
+    // A controlled DataTable shows the data as given, so the story must sort and page it itself.
+    let rows =
+      sorting ?
+        _.orderBy(data, sorting.column, sorting.direction === 'ascending' ? 'asc' : 'desc')
+      : data;
 
     return (
       <DataTable
         {...args}
+        data={
+          pagination ?
+            rows.slice(
+              (pagination.page - 1) * pagination.pageSize,
+              pagination.page * pagination.pageSize,
+            )
+          : rows
+        }
         filters={filters}
         pagination={pagination}
         search={search}
