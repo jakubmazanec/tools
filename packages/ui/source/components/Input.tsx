@@ -131,7 +131,7 @@ export const inputTheme: ComponentTheme<typeof useInputTheme> = {
   classNames: {
     root: 'group group/input flex w-full items-center rounded-2 border-2 border-neutral-100 hover:border-neutral-200 px-2.5 h-9 bg-white shadow-inner transition-colors focus-within:outline-solid focus-within:outline-2 focus-within:outline-blue-400/50 focus-within:outline-offset-[calc(var(--spacing)*0.5)] has-data-disabled:text-neutral-200 has-data-disabled:cursor-not-allowed has-data-disabled:hover:border-neutral-100 has-data-invalid:border-danger-500 has-data-disabled:has-data-invalid:hover:border-danger-500',
     input:
-      'p-0 focus:outline-none w-full group-data-[icon]:pl-6 group-data-[clear-button]:pr-4 bg-transparent font-sans text-sm',
+      'p-0 focus:outline-none w-full group-data-[icon]:pl-6 group-data-[clear-button]:pr-4 bg-transparent font-sans text-sm data-disabled:cursor-not-allowed',
     icon: 'size-6 left-[0.3125rem] top-[0.3125rem] text-neutral-300',
     clearButton:
       'rounded-1 text-neutral-500 size-5 right-2 cursor-pointer group-has-data-disabled/input:hidden',

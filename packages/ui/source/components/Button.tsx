@@ -111,7 +111,7 @@ export function Button<T extends ElementType = typeof BUTTON_ELEMENT>({
 
 export const buttonTheme: ComponentTheme<typeof useButtonTheme> = {
   className:
-    'rounded-2 inline-flex items-center justify-center text-nowrap font-sans font-medium text-sm transition-colors',
+    'rounded-2 inline-flex items-center justify-center text-nowrap font-sans font-medium text-sm transition-colors data-disabled:not-data-pending:cursor-not-allowed',
   variants: {
     variant: {
       solid:

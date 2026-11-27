@@ -17,6 +17,8 @@ import {
   ThemeProvider,
 } from '../source/main.js';
 
+import '../.storybook/tailwind.css';
+
 let controls: Array<
   [name: string, renderControl: (disabled?: boolean) => ReactElement, locate: () => Locator]
 > = [
@@ -86,6 +88,19 @@ describe(Fieldset, () => {
 
     await expect.element(locate()).toHaveAttribute('data-disabled');
   });
+
+  test.each(controls)(
+    'shows a not-allowed cursor over a disabled %s',
+    async (_, renderControl, locate) => {
+      await render(
+        <ThemeProvider theme={defaultTheme}>
+          <Fieldset disabled>{renderControl()}</Fieldset>
+        </ThemeProvider>,
+      );
+
+      await expect.element(locate()).toHaveStyle({cursor: 'not-allowed'});
+    },
+  );
 
   test('disables nested fieldsets', async () => {
     await render(
