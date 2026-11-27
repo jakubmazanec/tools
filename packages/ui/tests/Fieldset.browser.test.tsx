@@ -102,6 +102,15 @@ describe(Fieldset, () => {
     },
   );
 
+  test.each(controls.filter(([name]) => ['Checkbox', 'Listbox', 'Radio'].includes(name)))(
+    'shows a pointer cursor over an enabled %s',
+    async (_, renderControl, locate) => {
+      await render(<ThemeProvider theme={defaultTheme}>{renderControl()}</ThemeProvider>);
+
+      await expect.element(locate()).toHaveStyle({cursor: 'pointer'});
+    },
+  );
+
   test('disables nested fieldsets', async () => {
     await render(
       <ThemeProvider theme={defaultTheme}>

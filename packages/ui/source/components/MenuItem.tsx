@@ -49,5 +49,5 @@ export function MenuItem<T extends ElementType = typeof MENU_ITEM_ELEMENT>({
 
 export const menuItemTheme: ComponentTheme<typeof useMenuItemTheme> = {
   className:
-    'p-1 rounded-1 text-neutral-950 hover:bg-neutral-50 data-[active]:bg-neutral-50 text-sm transition-colors data-disabled:text-neutral-200 data-disabled:hover:bg-transparent',
+    'p-1 rounded-1 text-neutral-950 hover:bg-neutral-50 data-[active]:bg-neutral-50 text-sm transition-colors cursor-pointer data-disabled:text-neutral-200 data-disabled:cursor-not-allowed data-disabled:hover:bg-transparent',
 };

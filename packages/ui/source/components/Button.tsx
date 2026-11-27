@@ -111,7 +111,7 @@ export function Button<T extends ElementType = typeof BUTTON_ELEMENT>({
 
 export const buttonTheme: ComponentTheme<typeof useButtonTheme> = {
   className:
-    'rounded-2 inline-flex items-center justify-center text-nowrap font-sans font-medium text-sm transition-colors data-disabled:not-data-pending:cursor-not-allowed',
+    'rounded-2 inline-flex items-center justify-center text-nowrap font-sans font-medium text-sm transition-colors cursor-pointer data-disabled:cursor-not-allowed',
   variants: {
     variant: {
       solid:
@@ -120,7 +120,7 @@ export const buttonTheme: ComponentTheme<typeof useButtonTheme> = {
         'text-neutral-950 border-2 border-neutral-100 hover:border-neutral-200 data-disabled:not-data-pending:text-neutral-200 data-disabled:hover:border-neutral-100',
       text: 'text-neutral-950 border-2 border-transparent hover:border-neutral-200 data-disabled:not-data-pending:text-neutral-200 data-disabled:hover:border-transparent',
       invisible:
-        'cursor-default text-neutral-200 hover:text-neutral-600 select-none data-disabled:hover:text-neutral-200',
+        'text-neutral-200 hover:text-neutral-600 select-none data-disabled:hover:text-neutral-200',
     },
     size: {
       small:

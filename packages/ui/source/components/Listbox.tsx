@@ -358,7 +358,7 @@ export function Listbox<
 
 export const listboxTheme: ComponentTheme<typeof useListboxTheme> = {
   classNames: {
-    root: 'group/listbox flex w-full min-w-32 items-center rounded-2 border-2 border-neutral-100 hover:border-neutral-200 bg-white px-2.5 h-9 pr-9 gap-x-2 transition-colors shadow-inner font-sans text-sm data-disabled:text-neutral-200 data-disabled:cursor-not-allowed data-disabled:hover:border-neutral-100 data-invalid:border-danger-500 data-disabled:data-invalid:hover:border-danger-500',
+    root: 'group/listbox flex w-full min-w-32 items-center rounded-2 border-2 border-neutral-100 hover:border-neutral-200 bg-white px-2.5 h-9 pr-9 gap-x-2 transition-colors shadow-inner font-sans text-sm cursor-pointer data-disabled:text-neutral-200 data-disabled:cursor-not-allowed data-disabled:hover:border-neutral-100 data-invalid:border-danger-500 data-disabled:data-invalid:hover:border-danger-500',
     label: 'flex gap-x-2',
     icon: 'text-neutral-500 size-5 top-1.5 right-1.5 cursor-pointer group-data-disabled/listbox:text-neutral-200',
     options:

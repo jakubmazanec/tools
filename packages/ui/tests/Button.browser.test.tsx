@@ -7,6 +7,35 @@ import {Button, defaultTheme, Fieldset, ThemeProvider} from '../source/main.js';
 import '../.storybook/tailwind.css';
 
 describe(Button, () => {
+  test.each(['solid', 'outline', 'text', 'invisible'] as const)(
+    'shows a pointer cursor with the %s variant',
+    async (variant) => {
+      await render(
+        <ThemeProvider theme={defaultTheme}>
+          <Button variant={variant}>Save</Button>
+        </ThemeProvider>,
+      );
+
+      await expect
+        .element(page.getByRole('button', {name: 'Save'}))
+        .toHaveStyle({cursor: 'pointer'});
+    },
+  );
+
+  test('shows a not-allowed cursor while pending', async () => {
+    await render(
+      <ThemeProvider theme={defaultTheme}>
+        <Button submit idle={false}>
+          Save
+        </Button>
+      </ThemeProvider>,
+    );
+
+    await expect
+      .element(page.getByRole('button', {name: 'Save'}))
+      .toHaveStyle({cursor: 'not-allowed'});
+  });
+
   test('marks a pending submit Button', async () => {
     await render(
       <ThemeProvider theme={defaultTheme}>

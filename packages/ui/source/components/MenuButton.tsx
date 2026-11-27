@@ -48,5 +48,5 @@ export function MenuButton<T extends ElementType = typeof MENU_BUTTON_ELEMENT>({
 }
 
 export const menuButtonTheme: ComponentTheme<typeof useMenuButtonTheme> = {
-  className: 'text-sm',
+  className: 'text-sm cursor-pointer data-disabled:cursor-not-allowed',
 };
