@@ -1,5 +1,5 @@
 ---
-'@jakubmazanec/ui': major
+'@jakubmazanec/ui': minor
 ---
 
 BREAKING: `disabled` and `invalid` are now styled from Headless UI's `data-disabled` and `data-invalid` attributes, and controls inherit `disabled` from `Fieldset`, `Field` and `RadioGroup`.
@@ -9,7 +9,7 @@ BREAKING: `disabled` and `invalid` are now styled from Headless UI's `data-disab
 - To override a disabled style through `className`, use the theme's state prefix, e.g. `data-disabled:not-data-pending:bg-red-200` on Button; plain and `hover:` overrides work as before.
 - A custom `as` component must forward `data-disabled` and `data-pending` to its DOM element; before, forwarding `className` was enough. A custom `as` on Checkbox must also forward `data-invalid` and `aria-invalid`, and one on `Error` must forward `id`.
 - Natively disabled Buttons no longer get `pointer-events: none`, so clicks on them no longer reach the parent element; other disabled Buttons (e.g. `as={NavLink}`) still get it.
-- Look: a disabled Radio is now visible, with Checkbox's disabled look; disabled Input, Textarea, Listbox, Combobox and their options and pending Buttons no longer react to hover. `Combobox` now passes `invalid` to Headless UI. A disabled Input hides its clear button. Disabled Input, Textarea, Combobox and Buttons show the `not-allowed` cursor over their whole area, like Checkbox, Radio and Listbox; pending Buttons keep the default cursor.
+- Look: a disabled Radio is now visible, with Checkbox's disabled look; disabled Input, Textarea, Listbox, Combobox and their options and pending Buttons no longer react to hover. `Combobox` now passes `invalid` to Headless UI. A disabled Input hides its clear button. Every disabled control, including pending Buttons, `MenuButton` and `MenuItem`, shows the `not-allowed` cursor over its whole area (Buttons rendered as links excepted); enabled Radio, Listbox, Button, `MenuButton` and `MenuItem` show the pointer cursor like Checkbox.
 - Accessibility: a disabled Button rendered as a link ignores Enter; with the `disabled` prop it also leaves the tab order and gets `aria-disabled`.
 - `Input`, `Textarea`, `Checkbox` and `RadioGroup` accept a new `invalid` prop; `Listbox` and `Combobox` already had one. A control is invalid when its prop is set or its Conform field has errors, so existing forms show the danger border after a failed submit without code changes. `invalid={false}` works like leaving the prop out, as with `disabled`.
 - An invalid control keeps its danger border in every state (hovered, checked, disabled).
