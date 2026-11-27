@@ -46,7 +46,7 @@ export const Disabled = {
 
 export const Invalid = {
   render: () => (
-    <>
+    <div className="flex flex-col gap-y-6">
       {[false, true].map((disabled) => (
         <Fieldset key={String(disabled)} disabled={disabled}>
           <Checkbox invalid aria-label="Checkbox" />
@@ -61,6 +61,6 @@ export const Invalid = {
           <Combobox invalid items={items} />
         </Fieldset>
       ))}
-    </>
+    </div>
   ),
 } satisfies StoryObj<typeof meta>;
