@@ -9,6 +9,18 @@ import {ConformForm} from './ConformForm.js';
 import '../.storybook/tailwind.css';
 
 describe(Textarea, () => {
+  test('has rounded corners like Input', async () => {
+    await render(
+      <ThemeProvider theme={defaultTheme}>
+        <Textarea aria-label="Text" />
+      </ThemeProvider>,
+    );
+
+    await expect
+      .element(page.getByRole('textbox', {name: 'Text'}).element().parentElement)
+      .toHaveStyle('border-radius: 8px');
+  });
+
   test('is invalid with the invalid prop', async () => {
     await render(
       <ThemeProvider theme={defaultTheme}>
