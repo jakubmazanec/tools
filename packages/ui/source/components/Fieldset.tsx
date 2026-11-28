@@ -38,8 +38,8 @@ export function Fieldset<T extends ElementType = typeof FIELDSET_ELEMENT>({
   let props: HeadlessFieldsetProps<any> = filterProps({
     as,
     ref,
-    // Headless UI lets an explicit `disabled={false}` beat a disabled Fieldset, Field or
-    // RadioGroup, so every control that inherits passes `undefined` instead of `false`.
+    // Headless UI ignores a parent's disabled state when given `false` here, so we must pass
+    // `undefined`.
     disabled: disabled ? true : undefined,
     className: theme(null, className),
     'data-component': 'fieldset',

@@ -53,7 +53,7 @@ export function Checkbox<T extends ElementType = typeof CHECKBOX_ELEMENT>({
   let handleChange = useCallback(() => {
     onChange?.(!checked);
   }, [checked, onChange]);
-  // Field errors also make it invalid, so `invalid={false}` works like leaving the prop out
+  // Field errors also make it invalid.
   let isInvalid = invalid === true || field?.errors !== undefined;
 
   if (field || fieldName) {
@@ -64,9 +64,10 @@ export function Checkbox<T extends ElementType = typeof CHECKBOX_ELEMENT>({
       form: formId,
       name: field?.name ?? fieldName,
       indeterminate,
-      // Headless UI ignores a parent's disabled state when given `false`, so pass `undefined`
+      // Headless UI ignores a parent's disabled state when given `false` here, so we must pass
+      // `undefined`.
       disabled: disabled ? true : undefined,
-      // Headless UI has no `invalid` here, so set the attributes ourselves
+      // Headless UI has no `invalid` here, so we must set the attributes ourselves.
       'aria-invalid': isInvalid ? true : undefined,
       'data-invalid': isInvalid ? '' : undefined,
       autoFocus,
@@ -91,9 +92,10 @@ export function Checkbox<T extends ElementType = typeof CHECKBOX_ELEMENT>({
     checked: Boolean(checked),
     name,
     indeterminate,
-    // Headless UI ignores a parent's disabled state when given `false`, so pass `undefined`
+    // Headless UI ignores a parent's disabled state when given `false` here, so we must pass
+    // `undefined`.
     disabled: disabled ? true : undefined,
-    // Headless UI has no `invalid` here, so set the attributes ourselves
+    // Headless UI has no `invalid` here, so we must set the attributes ourselves.
     'aria-invalid': isInvalid ? true : undefined,
     'data-invalid': isInvalid ? '' : undefined,
     autoFocus,

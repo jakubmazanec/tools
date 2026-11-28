@@ -37,7 +37,8 @@ export function CheckboxField({field, name, disabled, className, children}: Chec
         <HeadlessField
           className={theme(null, className)}
           data-component="checkbox-field"
-          // Headless UI ignores a parent's disabled state when given `false`, so pass `undefined`
+          // Headless UI ignores a parent's disabled state when given `false` here, so we must pass
+          // `undefined`.
           disabled={disabled ? true : undefined}
         >
           {children}
@@ -52,7 +53,8 @@ export function CheckboxField({field, name, disabled, className, children}: Chec
         <HeadlessField
           className={theme(null, className)}
           data-component="checkbox-field"
-          // Headless UI ignores a parent's disabled state when given `false`, so pass `undefined`
+          // Headless UI ignores a parent's disabled state when given `false` here, so we must pass
+          // `undefined`.
           disabled={disabled ? true : undefined}
         >
           {children}
@@ -61,7 +63,8 @@ export function CheckboxField({field, name, disabled, className, children}: Chec
     );
   }
 
-  // Headless UI ignores a parent's disabled state when given `false`, so pass `undefined`
+  // Headless UI ignores a parent's disabled state when given `false` here, so we must pass
+  // `undefined`.
   return (
     <HeadlessField className={theme(null, className)} disabled={disabled ? true : undefined}>
       {children}

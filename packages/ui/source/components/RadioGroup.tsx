@@ -73,15 +73,16 @@ export function RadioGroup<
     },
     [onChange],
   );
-  // Field errors also make it invalid, so `invalid={false}` works like leaving the prop out
+  // Field errors also make it invalid.
   let isInvalid = invalid === true || field?.errors !== undefined;
 
   if (field) {
     let props = {
       ref,
-      // Headless UI ignores a parent's disabled state when given `false`, so pass `undefined`
+      // Headless UI ignores a parent's disabled state when given `false` here, so we must pass
+      // `undefined`.
       disabled: disabled ? true : undefined,
-      // Headless UI has no `invalid` here, so set the attributes ourselves
+      // Headless UI has no `invalid` here, so we must set the attributes ourselves.
       'aria-invalid': isInvalid ? true : undefined,
       'data-invalid': isInvalid ? '' : undefined,
       defaultValue,
@@ -102,9 +103,10 @@ export function RadioGroup<
   if (name) {
     let props = {
       ref,
-      // Headless UI ignores a parent's disabled state when given `false`, so pass `undefined`
+      // Headless UI ignores a parent's disabled state when given `false` here, so we must pass
+      // `undefined`.
       disabled: disabled ? true : undefined,
-      // Headless UI has no `invalid` here, so set the attributes ourselves
+      // Headless UI has no `invalid` here, so we must set the attributes ourselves.
       'aria-invalid': isInvalid ? true : undefined,
       'data-invalid': isInvalid ? '' : undefined,
       defaultValue,
@@ -125,9 +127,10 @@ export function RadioGroup<
 
   let props = {
     ref,
-    // Headless UI ignores a parent's disabled state when given `false`, so pass `undefined`
+    // Headless UI ignores a parent's disabled state when given `false` here, so we must pass
+    // `undefined`.
     disabled: disabled ? true : undefined,
-    // Headless UI has no `invalid` here, so set the attributes ourselves
+    // Headless UI has no `invalid` here, so we must set the attributes ourselves.
     'aria-invalid': isInvalid ? true : undefined,
     'data-invalid': isInvalid ? '' : undefined,
     value,

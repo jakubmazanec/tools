@@ -75,9 +75,10 @@ export function Input<T extends ElementType = typeof INPUT_ELEMENT>({
   let inputProps: Record<string, unknown> = {
     as,
     ref: inputRef,
-    // Headless UI ignores a parent's disabled state when given `false`, so pass `undefined`
+    // Headless UI ignores a parent's disabled state when given `false` here, so we must pass
+    // `undefined`.
     disabled: disabled ? true : undefined,
-    // Field errors also make it invalid, so `invalid={false}` works like leaving the prop out
+    // Field errors also make it invalid.
     invalid: invalid === true || field?.errors !== undefined,
     name: field?.name ?? fieldName ?? name,
     className: theme.input(),

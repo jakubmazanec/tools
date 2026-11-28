@@ -60,7 +60,6 @@ export function Error<T extends ElementType = typeof ERROR_ELEMENT>({
     );
   }
 
-  // A Headless UI Description throws without a Headless UI parent
   return createElement(Component, props, children);
 }
 

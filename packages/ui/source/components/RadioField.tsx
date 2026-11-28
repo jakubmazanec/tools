@@ -22,7 +22,8 @@ export function RadioField({disabled, className, children}: RadioFieldProps) {
     <HeadlessField
       className={theme(null, className)}
       data-component="radio-field"
-      // Headless UI ignores a parent's disabled state when given `false`, so pass `undefined`
+      // Headless UI ignores a parent's disabled state when given `false` here, so we must pass
+      // `undefined`.
       disabled={disabled ? true : undefined}
     >
       {children}

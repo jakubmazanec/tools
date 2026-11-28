@@ -58,7 +58,8 @@ export function Button<T extends ElementType = typeof BUTTON_ELEMENT>({
     as,
     ref,
     className: theme('data-disabled:not-disabled:pointer-events-none', className),
-    // Headless UI ignores a parent's disabled state when given `false`, so pass `undefined`
+    // Headless UI ignores a parent's disabled state when given `false` here, so we must pass
+    // `undefined`.
     disabled: pending || disabled ? true : undefined,
     'data-pending': pending ? '' : undefined,
     autoFocus,

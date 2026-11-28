@@ -49,7 +49,8 @@ export function Field<T extends ElementType = typeof FIELD_ELEMENT>({
   let props: HeadlessFieldProps<any> = filterProps({
     as,
     ref,
-    // Headless UI ignores a parent's disabled state when given `false`, so pass `undefined`
+    // Headless UI ignores a parent's disabled state when given `false` here, so we must pass
+    // `undefined`.
     disabled: disabled ? true : undefined,
     className: theme(null, className),
     'data-component': 'field',

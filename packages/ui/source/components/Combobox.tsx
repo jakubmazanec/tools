@@ -174,7 +174,7 @@ export function Combobox<
         return false;
       })
     : children;
-  // Field errors also make it invalid, so `invalid={false}` works like leaving the prop out
+  // Field errors also make it invalid.
   let isInvalid = invalid === true || field?.errors !== undefined;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- needed
   let props: HeadlessComboboxProps<any, any, any> = {
@@ -184,7 +184,8 @@ export function Combobox<
     value,
     defaultValue,
     multiple,
-    // Headless UI ignores a parent's disabled state when given `false`, so pass `undefined`
+    // Headless UI ignores a parent's disabled state when given `false` here, so we must pass
+    // `undefined`.
     disabled: disabled ? true : undefined,
     invalid: isInvalid,
     immediate,

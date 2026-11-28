@@ -43,7 +43,8 @@ export function Radio<
     as,
     ref,
     value,
-    // Headless UI ignores a parent's disabled state when given `false`, so pass `undefined`
+    // Headless UI ignores a parent's disabled state when given `false` here, so we must pass
+    // `undefined`.
     disabled: disabled ? true : undefined,
     autoFocus,
     className: theme.root('relative', className),
