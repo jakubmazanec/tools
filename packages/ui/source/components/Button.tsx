@@ -64,8 +64,8 @@ export function Button<T extends ElementType = typeof BUTTON_ELEMENT>({
     'data-pending': pending ? '' : undefined,
     autoFocus,
     'data-component': 'button',
-    // A disabled Headless UI element turns its existing onClick into preventDefault, which
-    // stops a link's click (fired by mouse and Enter); it adds no handler, so always pass one.
+    // Headless UI stops a disabled link only by replacing its onClick with preventDefault, so we
+    // must always pass an onClick, even an empty one.
     onClick: onClick ?? (() => {}),
     ...rest,
   };
