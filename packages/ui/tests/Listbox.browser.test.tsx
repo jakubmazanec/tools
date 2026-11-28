@@ -10,6 +10,45 @@ import {ConformForm} from './ConformForm.js';
 import '../.storybook/tailwind.css';
 
 describe(Listbox, () => {
+  test.each([
+    [false, 'pointer'],
+    [true, 'not-allowed'],
+  ] as const)(
+    'shows the right cursor over its chevron (disabled: %s)',
+    async (disabled, cursor) => {
+      await render(
+        <ThemeProvider theme={defaultTheme}>
+          <Listbox
+            disabled={disabled}
+            items={[{value: 'done', label: 'Done'}]}
+            placeholder="Choice"
+          />
+        </ThemeProvider>,
+      );
+
+      let button = page.getByRole('button', {name: 'Choice'}).element().getBoundingClientRect();
+      let chevron = document.elementFromPoint(button.right - 18, button.top + 18);
+
+      expect(chevron && getComputedStyle(chevron).cursor).toBe(cursor);
+    },
+  );
+
+  test('rounds its filter input like its options', async () => {
+    await render(
+      <ThemeProvider theme={defaultTheme}>
+        <Listbox showFilter items={[{value: 'done', label: 'Done'}]} placeholder="Choice" />
+      </ThemeProvider>,
+    );
+    await page.getByRole('button', {name: 'Choice'}).click();
+
+    await expect
+      .element(page.getByRole('listbox').getByRole('textbox').element().parentElement)
+      .toHaveStyle('border-radius: 4px');
+    await expect
+      .element(page.getByRole('option', {name: 'Done'}))
+      .toHaveStyle('border-radius: 4px');
+  });
+
   test('stays controlled when value is null', async () => {
     let consoleError = vitest.spyOn(console, 'error');
 

@@ -10,6 +10,25 @@ import {ConformForm} from './ConformForm.js';
 import '../.storybook/tailwind.css';
 
 describe(Combobox, () => {
+  test.each([
+    [false, 'pointer'],
+    [true, 'not-allowed'],
+  ] as const)(
+    'shows the right cursor over its chevron (disabled: %s)',
+    async (disabled, cursor) => {
+      await render(
+        <ThemeProvider theme={defaultTheme}>
+          <Combobox disabled={disabled} items={[{value: 'done', label: 'Done'}]} />
+        </ThemeProvider>,
+      );
+
+      let input = page.getByRole('combobox').element().getBoundingClientRect();
+      let chevron = document.elementFromPoint(input.right - 18, input.top + 18);
+
+      expect(chevron && getComputedStyle(chevron).cursor).toBe(cursor);
+    },
+  );
+
   test('stays controlled when value is null', async () => {
     let consoleError = vitest.spyOn(console, 'error');
 

@@ -260,7 +260,7 @@ export const comboboxTheme: ComponentTheme<typeof useComboboxTheme> = {
     root: 'w-full min-w-32 has-data-disabled:text-neutral-200 has-data-disabled:cursor-not-allowed',
     input:
       'flex w-full items-center rounded-2 border-2 border-neutral-100 hover:border-neutral-200 bg-white px-2.5 h-9 pr-9 gap-x-2 transition-colors shadow-inner font-sans text-sm data-disabled:cursor-not-allowed data-disabled:hover:border-neutral-100 data-invalid:border-danger-500 data-disabled:data-invalid:hover:border-danger-500',
-    icon: 'text-neutral-500 size-5 top-2 right-2 cursor-pointer data-disabled:text-neutral-200',
+    icon: 'text-neutral-500 size-5 top-2 right-2 cursor-pointer data-disabled:text-neutral-200 data-disabled:cursor-not-allowed',
     options:
       'flex flex-col gap-y-1 shadow p-1 z-30 rounded-2 border-2 border-neutral-100 hover:border-neutral-200 bg-white text-left w-[var(--input-width)] [--anchor-gap:var(--spacing)] [--anchor-padding:calc(var(--spacing)*2)] [scrollbar-width:thin] empty:invisible transition-colors',
   },
