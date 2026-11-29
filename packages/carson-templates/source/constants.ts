@@ -181,7 +181,7 @@ export const DEPENDENCY_VERSIONS: Record<string, string> = {
   '@types/node': '^26.0.0',
   npm: '^12.0.0',
 
-  gel: '^6.7.0',
+  gel: '^7.1.0',
 };
 
 // the `node` and `npm` literals above only mark the major version for
