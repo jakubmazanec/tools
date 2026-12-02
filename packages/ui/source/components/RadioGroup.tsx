@@ -52,6 +52,9 @@ export function RadioGroup<
   T extends ElementType = typeof RADIO_GROUP_ELEMENT,
   V extends boolean | number | string = string,
 >({
+  // TODO: Headless UI's RadioGroup passes its disabled state only to its Radios, not to other
+  // controls inside it (Field and Fieldset do), so e.g. a Button in a disabled RadioGroup stays
+  // enabled.
   disabled,
   invalid,
   as = RADIO_GROUP_ELEMENT as T,

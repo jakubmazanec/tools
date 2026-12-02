@@ -74,7 +74,7 @@ export function Button<T extends ElementType = typeof BUTTON_ELEMENT>({
 
   return (
     // With `as={Fragment}` we render the element ourselves and still learn from the slot when a
-    // Fieldset, Field or RadioGroup disabled it.
+    // Fieldset or Field disabled it.
     <HeadlessButton
       as={Fragment}
       autoFocus={autoFocus}
