@@ -3,8 +3,11 @@ import {
   Children,
   cloneElement,
   type ComponentPropsWithoutRef,
+  createElement,
   type ElementType,
+  Fragment,
   isValidElement,
+  type SyntheticEvent,
 } from 'react';
 
 import {
@@ -47,67 +50,78 @@ export function Button<T extends ElementType = typeof BUTTON_ELEMENT>({
   autoFocus = false,
   submit = false,
   className,
-  onClick,
   ref,
   children,
   ...rest
 }: ButtonProps<T>) {
   let theme = useButtonTheme({variant, size});
   let pending = submit && !idle;
-  let props: Record<string, unknown> = {
-    as,
-    ref,
-    className: theme('data-disabled:not-disabled:pointer-events-none', className),
-    // Headless UI ignores a parent's disabled state when given `false` here, so we must pass
-    // `undefined`.
-    disabled: pending || disabled ? true : undefined,
-    'data-pending': pending ? '' : undefined,
-    autoFocus,
-    'data-component': 'button',
-    // Headless UI stops a disabled link only by replacing its onClick with preventDefault, so we
-    // must always pass an onClick, even an empty one.
-    onClick: onClick ?? (() => {}),
-    ...rest,
-  };
+  let enhancedChildren =
+    typeof children === 'function' ? null : (
+      Children.map(children, (child) => {
+        if (isValidElement(child) && (child.type === Icon || child.type === Spinner)) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any -- needed
+          return cloneElement<any>(child, {'data-slot': 'icon'});
+        }
 
-  if (as === BUTTON_ELEMENT) {
-    props.type = 'button';
-  }
+        if (!isValidElement(child) && typeof child === 'string') {
+          return <span data-slot="text">{child}</span>;
+        }
 
-  if (submit) {
-    props.type = 'submit';
-  }
-
-  if (disabled && as !== BUTTON_ELEMENT) {
-    props['aria-disabled'] = true;
-    props.tabIndex = -1;
-  }
-
-  if (typeof children === 'function') {
-    return <HeadlessButton {...props}>{children}</HeadlessButton>;
-  }
-
-  let enhancedChildren = Children.map(children, (child) => {
-    if (isValidElement(child) && (child.type === Icon || child.type === Spinner)) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- needed
-      return cloneElement<any>(child, {'data-slot': 'icon'});
-    }
-
-    if (!isValidElement(child) && typeof child === 'string') {
-      return <span data-slot="text">{child}</span>;
-    }
-
-    return child;
-  });
+        return child;
+      })
+    );
 
   return (
-    <HeadlessButton {...props}>
-      {pending ?
-        <Spinner data-icon />
-      : null}
-      {enhancedChildren}
+    // With `as={Fragment}` we render the element ourselves and still learn from the slot when a
+    // Fieldset, Field or RadioGroup disabled it.
+    <HeadlessButton
+      as={Fragment}
+      autoFocus={autoFocus}
+      // Headless UI ignores a parent's disabled state when given `false` here, so we must pass
+      // `undefined`.
+      disabled={pending || disabled ? true : undefined}
+      type={submit ? 'submit' : 'button'}
+    >
+      {(slot) =>
+        createElement(
+          as,
+          {
+            ref,
+            className: theme(null, className),
+            'data-pending': pending ? '' : undefined,
+            'data-component': 'button',
+            ...rest,
+            // The browser blocks only a disabled `<button>`, so we must block other elements
+            // ourselves; a plain `<a>` also loses its `href`, so it cannot be opened at all.
+            ...(slot.disabled &&
+              as !== BUTTON_ELEMENT && {
+                ...(as === 'a' && {href: undefined, role: 'link'}),
+                'aria-disabled': true,
+                tabIndex: -1,
+                onClickCapture: blockEvent,
+                onAuxClickCapture: blockEvent,
+                onContextMenuCapture: blockEvent,
+                onDragStartCapture: blockEvent,
+              }),
+          },
+          typeof children === 'function' ?
+            children(slot)
+          : <>
+              {pending ?
+                <Spinner data-icon />
+              : null}
+              {enhancedChildren}
+            </>,
+        )
+      }
     </HeadlessButton>
   );
+}
+
+function blockEvent(event: SyntheticEvent) {
+  event.preventDefault();
+  event.stopPropagation();
 }
 
 export const buttonTheme: ComponentTheme<typeof useButtonTheme> = {

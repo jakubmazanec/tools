@@ -1,3 +1,4 @@
+import {type ComponentProps} from 'react';
 import {describe, expect, test, vitest} from 'vitest';
 import {render} from 'vitest-browser-react';
 import {page, userEvent} from 'vitest/browser';
@@ -60,7 +61,7 @@ describe(Button, () => {
     );
   });
 
-  test('sets pointer-events: none only on elements the browser does not disable', async () => {
+  test('shows the not-allowed cursor on every disabled Button, also on links', async () => {
     await render(
       <ThemeProvider theme={defaultTheme}>
         <Button disabled aria-label="Link" as="a" href="#target">
@@ -75,15 +76,112 @@ describe(Button, () => {
       </ThemeProvider>,
     );
 
-    await expect
-      .element(page.getByRole('link', {name: 'Link'}))
-      .toHaveStyle({pointerEvents: 'none'});
-    await expect
-      .element(page.getByRole('button', {name: 'Native'}))
-      .not.toHaveStyle({pointerEvents: 'none'});
-    await expect
-      .element(page.getByRole('button', {name: 'Inherited'}))
-      .not.toHaveStyle({pointerEvents: 'none'});
+    for (let element of [
+      page.getByRole('link', {name: 'Link'}),
+      page.getByRole('button', {name: 'Native'}),
+      page.getByRole('button', {name: 'Inherited'}),
+    ]) {
+      await expect.element(element).not.toHaveStyle({pointerEvents: 'none'});
+      await expect.element(element).toHaveStyle({cursor: 'not-allowed'});
+    }
+  });
+
+  test.each([
+    ['by its prop', false],
+    ['by a Fieldset', true],
+  ] as const)('turns a link disabled %s into one that cannot be opened', async (_, inherited) => {
+    let link = (
+      <Button aria-label="Link" as="a" disabled={!inherited} href="#target">
+        Link
+      </Button>
+    );
+
+    await render(
+      <ThemeProvider theme={defaultTheme}>
+        {inherited ?
+          <Fieldset disabled>{link}</Fieldset>
+        : link}
+      </ThemeProvider>,
+    );
+
+    let element = page.getByRole('link', {name: 'Link'});
+
+    await expect.element(element).not.toHaveAttribute('href');
+    await expect.element(element).toHaveAttribute('role', 'link');
+    await expect.element(element).toHaveAttribute('aria-disabled', 'true');
+    await expect.element(element).toHaveAttribute('tabindex', '-1');
+  });
+
+  test('keeps an enabled link as it is', async () => {
+    await render(
+      <ThemeProvider theme={defaultTheme}>
+        <Button aria-label="Link" as="a" href="#target">
+          Link
+        </Button>
+      </ThemeProvider>,
+    );
+
+    let element = page.getByRole('link', {name: 'Link'});
+
+    await expect.element(element).toHaveAttribute('href', '#target');
+    await expect.element(element).not.toHaveAttribute('role');
+    await expect.element(element).not.toHaveAttribute('aria-disabled');
+    await expect.element(element).not.toHaveAttribute('tabindex');
+  });
+
+  test.each(['click', 'auxclick', 'contextmenu', 'dragstart'])(
+    'blocks %s on a custom link inside a disabled Fieldset and keeps it from the parent',
+    async (type) => {
+      let parentListener = vitest.fn<() => void>();
+
+      function CustomLink({to, ...rest}: ComponentProps<'a'> & {to: string}) {
+        return <a href={to} {...rest} />;
+      }
+
+      let {container} = await render(
+        <ThemeProvider theme={defaultTheme}>
+          <Fieldset disabled>
+            <Button aria-label="Link" as={CustomLink} to="#target">
+              Link
+            </Button>
+          </Fieldset>
+        </ThemeProvider>,
+      );
+
+      container.addEventListener(type, parentListener);
+
+      let element = page.getByRole('link', {name: 'Link'});
+
+      await expect.element(element).toHaveAttribute('aria-disabled', 'true');
+      await expect.element(element).toHaveAttribute('tabindex', '-1');
+      expect(
+        element.element().dispatchEvent(new MouseEvent(type, {bubbles: true, cancelable: true})),
+      ).toBe(false);
+      expect(parentListener).not.toHaveBeenCalled();
+    },
+  );
+
+  test('passes ref to the rendered element', async () => {
+    let element: HTMLElement | null = null;
+
+    await render(
+      <ThemeProvider theme={defaultTheme}>
+        <Fieldset disabled>
+          <Button
+            ref={(node: HTMLAnchorElement | null) => {
+              element = node;
+            }}
+            aria-label="Link"
+            as="a"
+            href="#target"
+          >
+            Link
+          </Button>
+        </Fieldset>
+      </ThemeProvider>,
+    );
+
+    expect(element).toBe(page.getByRole('link', {name: 'Link'}).element());
   });
 
   test('blocks Enter on a disabled link', async () => {
