@@ -99,6 +99,12 @@ export function Button<T extends ElementType = typeof BUTTON_ELEMENT>({
                 ...(as === 'a' && {href: undefined, role: 'link'}),
                 'aria-disabled': true,
                 tabIndex: -1,
+                // Like a disabled `<button>`, it must not take focus; and Headless UI would turn
+                // onKeyDown into preventDefault, which traps Tab.
+                onMouseDownCapture: (event: SyntheticEvent) => {
+                  event.preventDefault();
+                },
+                onKeyDown: undefined,
                 onClickCapture: blockEvent,
                 onAuxClickCapture: blockEvent,
                 onContextMenuCapture: blockEvent,

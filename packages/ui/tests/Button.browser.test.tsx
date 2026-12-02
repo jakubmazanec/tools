@@ -7,6 +7,10 @@ import {Button, defaultTheme, Fieldset, ThemeProvider} from '../source/main.js';
 
 import '../.storybook/tailwind.css';
 
+function CustomLink({to, ...rest}: ComponentProps<'a'> & {to: string}) {
+  return <a href={to} {...rest} />;
+}
+
 describe(Button, () => {
   test.each(['solid', 'outline', 'text', 'invisible'] as const)(
     'shows a pointer cursor with the %s variant',
@@ -133,11 +137,6 @@ describe(Button, () => {
     'blocks %s on a custom link inside a disabled Fieldset and keeps it from the parent',
     async (type) => {
       let parentListener = vitest.fn<() => void>();
-
-      function CustomLink({to, ...rest}: ComponentProps<'a'> & {to: string}) {
-        return <a href={to} {...rest} />;
-      }
-
       let {container} = await render(
         <ThemeProvider theme={defaultTheme}>
           <Fieldset disabled>
@@ -173,6 +172,34 @@ describe(Button, () => {
     );
 
     await expect.element(page.getByRole('button', {name: 'Save'})).toHaveTextContent('Off');
+  });
+
+  test('does not take focus when a disabled custom link is clicked', async () => {
+    await render(
+      <ThemeProvider theme={defaultTheme}>
+        <Button disabled aria-label="Link" as={CustomLink} to="#target">
+          Link
+        </Button>
+      </ThemeProvider>,
+    );
+    await userEvent.click(page.getByRole('link', {name: 'Link'}), {force: true});
+
+    await expect.element(page.getByRole('link', {name: 'Link'})).not.toHaveFocus();
+  });
+
+  test('lets Tab leave a focused disabled custom link that has onKeyDown', async () => {
+    await render(
+      <ThemeProvider theme={defaultTheme}>
+        <Button disabled aria-label="Link" as={CustomLink} to="#target" onKeyDown={() => {}}>
+          Link
+        </Button>
+        <input aria-label="Next" />
+      </ThemeProvider>,
+    );
+    (page.getByRole('link', {name: 'Link'}).element() as HTMLElement).focus();
+    await userEvent.keyboard('{Tab}');
+
+    await expect.element(page.getByRole('textbox', {name: 'Next'})).toHaveFocus();
   });
 
   test('passes ref to the rendered element', async () => {
