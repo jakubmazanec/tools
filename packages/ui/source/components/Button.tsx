@@ -91,12 +91,14 @@ export function Button<T extends ElementType = typeof BUTTON_ELEMENT>({
             className: theme(null, className),
             'data-pending': pending ? '' : undefined,
             'data-component': 'button',
+            // A plain `<a>` without `href` is not a link anymore, unless it gets a role.
+            ...(slot.disabled && as === 'a' && {role: 'link'}),
             ...rest,
             // The browser blocks only a disabled `<button>`, so we must block other elements
             // ourselves; a plain `<a>` also loses its `href`, so it cannot be opened at all.
             ...(slot.disabled &&
               as !== BUTTON_ELEMENT && {
-                ...(as === 'a' && {href: undefined, role: 'link'}),
+                ...(as === 'a' && {href: undefined}),
                 'aria-disabled': true,
                 tabIndex: -1,
                 // Like a disabled `<button>`, it must not take focus; and Headless UI would turn

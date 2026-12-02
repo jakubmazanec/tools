@@ -3,7 +3,7 @@ import {describe, expect, test, vitest} from 'vitest';
 import {render} from 'vitest-browser-react';
 import {page, userEvent} from 'vitest/browser';
 
-import {Button, defaultTheme, Fieldset, ThemeProvider} from '../source/main.js';
+import {Button, defaultTheme, Field, Fieldset, ThemeProvider} from '../source/main.js';
 
 import '../.storybook/tailwind.css';
 
@@ -112,6 +112,38 @@ describe(Button, () => {
 
     await expect.element(element).not.toHaveAttribute('href');
     await expect.element(element).toHaveAttribute('role', 'link');
+    await expect.element(element).toHaveAttribute('aria-disabled', 'true');
+    await expect.element(element).toHaveAttribute('tabindex', '-1');
+  });
+
+  test('keeps the role a disabled link was given', async () => {
+    await render(
+      <ThemeProvider theme={defaultTheme}>
+        <Button disabled aria-label="Tab" as="a" href="#target" role="tab">
+          Tab
+        </Button>
+      </ThemeProvider>,
+    );
+
+    let element = page.getByRole('tab', {name: 'Tab'});
+
+    await expect.element(element).not.toHaveAttribute('href');
+    await expect.element(element).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  test('disables a link inside a disabled Field', async () => {
+    await render(
+      <ThemeProvider theme={defaultTheme}>
+        <Field disabled>
+          <Button aria-label="Link" as={CustomLink} to="#target">
+            Link
+          </Button>
+        </Field>
+      </ThemeProvider>,
+    );
+
+    let element = page.getByRole('link', {name: 'Link'});
+
     await expect.element(element).toHaveAttribute('aria-disabled', 'true');
     await expect.element(element).toHaveAttribute('tabindex', '-1');
   });
