@@ -161,6 +161,20 @@ describe(Button, () => {
     },
   );
 
+  test('renders function children with its state', async () => {
+    await render(
+      <ThemeProvider theme={defaultTheme}>
+        <Fieldset disabled>
+          <Button aria-label="Save">
+            {({disabled}) => <span>{disabled ? 'Off' : 'On'}</span>}
+          </Button>
+        </Fieldset>
+      </ThemeProvider>,
+    );
+
+    await expect.element(page.getByRole('button', {name: 'Save'})).toHaveTextContent('Off');
+  });
+
   test('passes ref to the rendered element', async () => {
     let element: HTMLElement | null = null;
 

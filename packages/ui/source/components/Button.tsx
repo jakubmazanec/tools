@@ -30,7 +30,7 @@ const BUTTON_ELEMENT = 'button';
 
 export type ButtonProps<T extends ElementType> = ComponentProps<typeof useButtonTheme> &
   ComponentRef<T> &
-  Omit<ComponentPropsWithoutRef<T>, 'type'> & {
+  Omit<ComponentPropsWithoutRef<T>, 'children' | 'type'> & {
     as?: T | undefined;
     submit?: boolean | undefined;
     idle?: boolean | undefined;
