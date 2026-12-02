@@ -61,6 +61,8 @@ export function RadioGroup<
   name,
   className,
   onChange,
+  // TODO: Headless UI's RadioGroup drops React 19 ref cleanups and ignores a changed ref, see
+  // https://github.com/tailwindlabs/headlessui/issues/3911
   ref,
   children,
   ...rest
