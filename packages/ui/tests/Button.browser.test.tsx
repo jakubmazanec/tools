@@ -261,7 +261,7 @@ describe(Button, () => {
     globalThis.location.hash = '';
     await render(
       <ThemeProvider theme={defaultTheme}>
-        <Button disabled aria-label="Link" as="a" href="#target">
+        <Button disabled aria-label="Link" as={CustomLink} to="#target">
           Link
         </Button>
       </ThemeProvider>,
@@ -286,7 +286,7 @@ describe(Button, () => {
     await render(
       <ThemeProvider theme={defaultTheme}>
         <Fieldset disabled>
-          <Button aria-label="Link" as="a" href="#target">
+          <Button aria-label="Link" as={CustomLink} to="#target">
             Link
           </Button>
         </Fieldset>
@@ -309,7 +309,7 @@ describe(Button, () => {
     await render(
       <ThemeProvider theme={defaultTheme}>
         <Fieldset disabled>
-          <Button aria-label="Link" as="a" href="#target" onClick={undefined}>
+          <Button aria-label="Link" as={CustomLink} to="#target" onClick={undefined}>
             Link
           </Button>
         </Fieldset>
