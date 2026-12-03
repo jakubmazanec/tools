@@ -234,6 +234,31 @@ describe(Button, () => {
     await expect.element(page.getByRole('textbox', {name: 'Next'})).toHaveFocus();
   });
 
+  test('runs ref cleanups and attaches a changed ref', async () => {
+    let log: string[] = [];
+    let callback = (label: string) => (node: HTMLElement | null) => {
+      log.push(`${label}:${node?.tagName ?? 'null'}`);
+
+      return () => {
+        log.push(`cleanup-${label}`);
+      };
+    };
+    let screen = await render(
+      <ThemeProvider theme={defaultTheme}>
+        <Button ref={callback('A')}>Save</Button>
+      </ThemeProvider>,
+    );
+
+    await screen.rerender(
+      <ThemeProvider theme={defaultTheme}>
+        <Button ref={callback('B')}>Save</Button>
+      </ThemeProvider>,
+    );
+    await screen.unmount();
+
+    expect(log).toEqual(['A:BUTTON', 'cleanup-A', 'B:BUTTON', 'cleanup-B']);
+  });
+
   test('passes ref to the rendered element', async () => {
     let element: HTMLElement | null = null;
 

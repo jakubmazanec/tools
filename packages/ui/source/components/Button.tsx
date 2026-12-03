@@ -3,9 +3,7 @@ import {
   Children,
   cloneElement,
   type ComponentPropsWithoutRef,
-  createElement,
   type ElementType,
-  Fragment,
   isValidElement,
   type SyntheticEvent,
 } from 'react';
@@ -30,7 +28,7 @@ const BUTTON_ELEMENT = 'button';
 
 export type ButtonProps<T extends ElementType> = ComponentProps<typeof useButtonTheme> &
   ComponentRef<T> &
-  Omit<ComponentPropsWithoutRef<T>, 'children' | 'type'> & {
+  Omit<ComponentPropsWithoutRef<T>, 'children' | 'elementType' | 'type'> & {
     as?: T | undefined;
     submit?: boolean | undefined;
     idle?: boolean | undefined;
@@ -71,59 +69,70 @@ export function Button<T extends ElementType = typeof BUTTON_ELEMENT>({
         return child;
       })
     );
+  let props: Record<string, unknown> = {
+    as: ButtonElement,
+    autoFocus,
+    className: theme(null, className),
+    'data-component': 'button',
+    'data-pending': pending ? '' : undefined,
+    // Headless UI ignores a parent's disabled state when given `false` here, so we must pass
+    // `undefined`.
+    disabled: pending || disabled ? true : undefined,
+    ...rest,
+    elementType: as,
+    type: submit ? 'submit' : 'button',
+  };
+
+  if (typeof children === 'function') {
+    return (
+      <HeadlessButton {...props} ref={ref}>
+        {children}
+      </HeadlessButton>
+    );
+  }
 
   return (
-    // With `as={Fragment}` we render the element ourselves and still learn from the slot when a
-    // Fieldset or Field disabled it.
-    <HeadlessButton
-      as={Fragment}
-      autoFocus={autoFocus}
-      // Headless UI ignores a parent's disabled state when given `false` here, so we must pass
-      // `undefined`.
-      disabled={pending || disabled ? true : undefined}
-      type={submit ? 'submit' : 'button'}
-    >
-      {(slot) =>
-        createElement(
-          as,
-          {
-            ref,
-            className: theme(null, className),
-            'data-pending': pending ? '' : undefined,
-            'data-component': 'button',
-            // A plain `<a>` without `href` is not a link anymore, unless it gets a role.
-            ...(slot.disabled && as === 'a' && {role: 'link'}),
-            ...rest,
-            // The browser blocks only a disabled `<button>`, so we must block other elements
-            // ourselves; a plain `<a>` also loses its `href`, so it cannot be opened at all.
-            ...(slot.disabled &&
-              as !== BUTTON_ELEMENT && {
-                ...(as === 'a' && {href: undefined}),
-                'aria-disabled': true,
-                tabIndex: -1,
-                // Like a disabled `<button>`, it must not take focus; and Headless UI would turn
-                // onKeyDown into preventDefault, which traps Tab.
-                onMouseDownCapture: (event: SyntheticEvent) => {
-                  event.preventDefault();
-                },
-                onKeyDown: undefined,
-                onClickCapture: blockEvent,
-                onAuxClickCapture: blockEvent,
-                onContextMenuCapture: blockEvent,
-                onDragStartCapture: blockEvent,
-              }),
-          },
-          typeof children === 'function' ?
-            children(slot)
-          : <>
-              {pending ?
-                <Spinner data-icon />
-              : null}
-              {enhancedChildren}
-            </>,
-        )
-      }
+    <HeadlessButton {...props} ref={ref}>
+      {pending ?
+        <Spinner data-icon />
+      : null}
+      {enhancedChildren}
     </HeadlessButton>
+  );
+}
+
+// Headless UI renders this with its merged props: `disabled` also covers a disabled Fieldset or
+// Field around the Button, and `ref` arrives untouched.
+function ButtonElement({
+  elementType: Element,
+  disabled,
+  ...props
+}: Record<string, unknown> & {elementType: ElementType; disabled?: boolean | undefined}) {
+  return (
+    <Element
+      // A plain `<a>` without `href` is not a link anymore, unless it gets a role.
+      {...(disabled && Element === 'a' && {role: 'link'})}
+      {...props}
+      disabled={disabled}
+      // The browser blocks only a disabled `<button>`, so we must block other elements ourselves;
+      // a plain `<a>` also loses its `href`, so it cannot be opened at all.
+      {...(disabled &&
+        Element !== BUTTON_ELEMENT && {
+          ...(Element === 'a' && {href: undefined}),
+          'aria-disabled': true,
+          tabIndex: -1,
+          // Like a disabled `<button>`, it must not take focus; and Headless UI would turn
+          // onKeyDown into preventDefault, which traps Tab.
+          onMouseDownCapture: (event: SyntheticEvent) => {
+            event.preventDefault();
+          },
+          onKeyDown: undefined,
+          onClickCapture: blockEvent,
+          onAuxClickCapture: blockEvent,
+          onContextMenuCapture: blockEvent,
+          onDragStartCapture: blockEvent,
+        })}
+    />
   );
 }
 
