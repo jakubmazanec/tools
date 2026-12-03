@@ -29,6 +29,10 @@ export const Disabled = {
   args: {disabled: true, items},
 } satisfies StoryObj<typeof meta>;
 
+export const Invalid = {
+  args: {invalid: true, items},
+} satisfies StoryObj<typeof meta>;
+
 export const Virtual = {
   args: {virtual: true, items: manyItems},
 } satisfies StoryObj<typeof meta>;

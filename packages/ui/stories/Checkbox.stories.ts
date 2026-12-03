@@ -17,6 +17,10 @@ export const Disabled = {
   args: {disabled: true, checked: true},
 } satisfies StoryObj<typeof meta>;
 
+export const Invalid = {
+  args: {invalid: true},
+} satisfies StoryObj<typeof meta>;
+
 export const Indeterminate = {
   args: {indeterminate: true},
 } satisfies StoryObj<typeof meta>;

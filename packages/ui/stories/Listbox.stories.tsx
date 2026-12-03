@@ -32,6 +32,10 @@ export const Disabled = {
   args: {disabled: true, items},
 } satisfies StoryObj<typeof meta>;
 
+export const Invalid = {
+  args: {invalid: true, items},
+} satisfies StoryObj<typeof meta>;
+
 export const WithFilter = {
   args: {items, showFilter: true},
 } satisfies StoryObj<typeof meta>;
