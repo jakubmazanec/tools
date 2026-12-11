@@ -6,7 +6,7 @@
 
 > **ComboboxProps**\<`T`, `V`\> = `ComponentProps`\<_typeof_
 > [`useComboboxTheme`](../variables/useComboboxTheme.md)\> & `ComponentPropsWithoutRef`\<`T`\> &
-> `ComponentRef`\<`T`\> & `PropsWithChildren` & (\{ `as?`: `T`; `className?`: `string`;
+> `ComponentRef`\<`T`\> & `PropsWithChildren` & `object` & (\{ `as?`: `T`; `className?`: `string`;
 > `customValue?`: `boolean`; `defaultValue?`: `V`[]; `immediate?`: `boolean`; `items?`:
 > [`ComboboxItem`](ComboboxItem.md)\<`V`\>[]; `multiple`: `true`; `name?`: `string`; `onChange?`:
 > (`selectedValue`) => `void`; `placeholder?`: `string`; `value?`: `V`[]; `virtual?`: `boolean`; \}
@@ -16,7 +16,7 @@
 > `value?`: `V` \| `null`; `virtual?`: `boolean`; \})
 
 Defined in:
-[components/Combobox.tsx:44](https://github.com/jakubmazanec/tools/blob/8fd6fdb95311d81f967ac798aa344a0dbb3b9193/packages/ui/source/components/Combobox.tsx#L44)
+[components/Combobox.tsx:43](https://github.com/jakubmazanec/tools/blob/0fd8250f7bb16805c7283ce82227af24c9a22333/packages/ui/source/components/Combobox.tsx#L43)
 
 ## Type Parameters
 
@@ -27,3 +27,13 @@ Defined in:
 ### V
 
 `V` _extends_ `boolean` \| `number` \| `string`
+
+## Type Declaration
+
+### disabled?
+
+> `optional` **disabled?**: `boolean`
+
+### invalid?
+
+> `optional` **invalid?**: `boolean`

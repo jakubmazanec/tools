@@ -8,7 +8,7 @@
 > `{ [K in P]-?: Partial<Pick<T, Exclude<P, K>>> & Required<Pick<T, K>> }`\[`P`\]
 
 Defined in:
-[packages/ts-utils/source/types/AtLeastOneRequired.ts:35](https://github.com/jakubmazanec/tools/blob/8fd6fdb95311d81f967ac798aa344a0dbb3b9193/packages/ts-utils/source/types/AtLeastOneRequired.ts#L35)
+[packages/ts-utils/source/types/AtLeastOneRequired.ts:35](https://github.com/jakubmazanec/tools/blob/0fd8250f7bb16805c7283ce82227af24c9a22333/packages/ts-utils/source/types/AtLeastOneRequired.ts#L35)
 
 Constructs new type from `T` so that at least one property from the set of properties `P` is
 required:

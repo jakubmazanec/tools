@@ -9,7 +9,7 @@
 > `ComponentRef`\<`T`\> & `object`
 
 Defined in:
-[components/Textarea.tsx:23](https://github.com/jakubmazanec/tools/blob/8fd6fdb95311d81f967ac798aa344a0dbb3b9193/packages/ui/source/components/Textarea.tsx#L23)
+[components/Textarea.tsx:20](https://github.com/jakubmazanec/tools/blob/0fd8250f7bb16805c7283ce82227af24c9a22333/packages/ui/source/components/Textarea.tsx#L20)
 
 ## Type Parameters
 
@@ -27,9 +27,17 @@ Defined in:
 
 > `optional` **className?**: `string`
 
+### disabled?
+
+> `optional` **disabled?**: `boolean`
+
 ### icon?
 
 > `optional` **icon?**: `ComponentType`\<`object`\>
+
+### invalid?
+
+> `optional` **invalid?**: `boolean`
 
 ### name?
 

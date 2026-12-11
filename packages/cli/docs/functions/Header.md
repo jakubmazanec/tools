@@ -7,7 +7,7 @@
 > **Header**(`__namedParameters`): `Element`
 
 Defined in:
-[cli/source/ui/Header.tsx:20](https://github.com/jakubmazanec/tools/blob/8fd6fdb95311d81f967ac798aa344a0dbb3b9193/packages/cli/source/ui/Header.tsx#L20)
+[cli/source/ui/Header.tsx:20](https://github.com/jakubmazanec/tools/blob/0fd8250f7bb16805c7283ce82227af24c9a22333/packages/cli/source/ui/Header.tsx#L20)
 
 Header component.
 

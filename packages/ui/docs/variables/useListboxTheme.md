@@ -4,10 +4,10 @@
 
 # Variable: useListboxTheme
 
-> `const` **useListboxTheme**: `object` & ((`themeProps`) => `object`)
+> `const` **useListboxTheme**: `object` & (() => `object`)
 
 Defined in:
-[components/Listbox.tsx:34](https://github.com/jakubmazanec/tools/blob/8fd6fdb95311d81f967ac798aa344a0dbb3b9193/packages/ui/source/components/Listbox.tsx#L34)
+[components/Listbox.tsx:35](https://github.com/jakubmazanec/tools/blob/0fd8250f7bb16805c7283ce82227af24c9a22333/packages/ui/source/components/Listbox.tsx#L35)
 
 ## Type Declaration
 
@@ -22,15 +22,3 @@ Defined in:
 #### themeDefinition.elements
 
 > `readonly` **elements**: \[`"root"`, `"label"`, `"icon"`, `"options"`, `"filter"`\]
-
-#### themeDefinition.variants
-
-> `readonly` **variants**: `object`
-
-#### themeDefinition.variants.disabled
-
-> `readonly` **disabled**: \[`true`, `false`\]
-
-#### themeDefinition.variants.invalid
-
-> `readonly` **invalid**: \[`true`, `false`\]

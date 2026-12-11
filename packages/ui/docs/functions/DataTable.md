@@ -7,7 +7,7 @@
 > **DataTable**\<`D`, `C`\>(`__namedParameters`): `Element`
 
 Defined in:
-[components/data-table/DataTable.tsx:98](https://github.com/jakubmazanec/tools/blob/8fd6fdb95311d81f967ac798aa344a0dbb3b9193/packages/ui/source/components/data-table/DataTable.tsx#L98)
+[components/data-table/DataTable.tsx:98](https://github.com/jakubmazanec/tools/blob/0fd8250f7bb16805c7283ce82227af24c9a22333/packages/ui/source/components/data-table/DataTable.tsx#L98)
 
 ## Type Parameters
 

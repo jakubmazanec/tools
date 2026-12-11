@@ -9,7 +9,7 @@
 > `ComponentPropsWithoutRef`\<`T`\> & `ComponentRef`\<`T`\> & `PropsWithChildren` & `object`
 
 Defined in:
-[components/ComboboxOption.tsx:22](https://github.com/jakubmazanec/tools/blob/8fd6fdb95311d81f967ac798aa344a0dbb3b9193/packages/ui/source/components/ComboboxOption.tsx#L22)
+[components/ComboboxOption.tsx:21](https://github.com/jakubmazanec/tools/blob/0fd8250f7bb16805c7283ce82227af24c9a22333/packages/ui/source/components/ComboboxOption.tsx#L21)
 
 ## Type Parameters
 
@@ -30,6 +30,10 @@ Defined in:
 ### className?
 
 > `optional` **className?**: `string`
+
+### disabled?
+
+> `optional` **disabled?**: `boolean`
 
 ### value
 

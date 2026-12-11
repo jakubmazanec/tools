@@ -4,11 +4,11 @@
 
 # Variable: useMenuItemTheme
 
-> `const` **useMenuItemTheme**: `object` & ((`themeProps`) => (`baseClassName?`,
-> `overrideClassName?`) => `string`)
+> `const` **useMenuItemTheme**: `object` & (() => (`baseClassName?`, `overrideClassName?`) =>
+> `string`)
 
 Defined in:
-[components/MenuItem.tsx:15](https://github.com/jakubmazanec/tools/blob/8fd6fdb95311d81f967ac798aa344a0dbb3b9193/packages/ui/source/components/MenuItem.tsx#L15)
+[components/MenuItem.tsx:15](https://github.com/jakubmazanec/tools/blob/0fd8250f7bb16805c7283ce82227af24c9a22333/packages/ui/source/components/MenuItem.tsx#L15)
 
 ## Type Declaration
 
@@ -18,12 +18,4 @@ Defined in:
 
 ### themeDefinition
 
-> **themeDefinition**: `object`
-
-#### themeDefinition.variants
-
-> `readonly` **variants**: `object`
-
-#### themeDefinition.variants.disabled
-
-> `readonly` **disabled**: \[`true`, `false`\]
+> **themeDefinition**: `undefined`

@@ -9,7 +9,7 @@
 > `Omit`\<`ComponentPropsWithoutRef`\<`T`\>, `"onChange"`\> & `object`
 
 Defined in:
-[components/Checkbox.tsx:27](https://github.com/jakubmazanec/tools/blob/8fd6fdb95311d81f967ac798aa344a0dbb3b9193/packages/ui/source/components/Checkbox.tsx#L27)
+[components/Checkbox.tsx:22](https://github.com/jakubmazanec/tools/blob/0fd8250f7bb16805c7283ce82227af24c9a22333/packages/ui/source/components/Checkbox.tsx#L22)
 
 ## Type Parameters
 
@@ -35,9 +35,17 @@ Defined in:
 
 > `optional` **className?**: `string`
 
+### disabled?
+
+> `optional` **disabled?**: `boolean`
+
 ### indeterminate?
 
 > `optional` **indeterminate?**: `boolean`
+
+### invalid?
+
+> `optional` **invalid?**: `boolean`
 
 ### name?
 

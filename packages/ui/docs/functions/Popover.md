@@ -7,7 +7,7 @@
 > **Popover**\<`T`\>(`__namedParameters`): `Element`
 
 Defined in:
-[components/Popover.tsx:27](https://github.com/jakubmazanec/tools/blob/8fd6fdb95311d81f967ac798aa344a0dbb3b9193/packages/ui/source/components/Popover.tsx#L27)
+[components/Popover.tsx:27](https://github.com/jakubmazanec/tools/blob/0fd8250f7bb16805c7283ce82227af24c9a22333/packages/ui/source/components/Popover.tsx#L27)
 
 ## Type Parameters
 

@@ -4,10 +4,10 @@
 
 # Variable: useInputTheme
 
-> `const` **useInputTheme**: `object` & ((`themeProps`) => `object`)
+> `const` **useInputTheme**: `object` & (() => `object`)
 
 Defined in:
-[components/Input.tsx:22](https://github.com/jakubmazanec/tools/blob/8fd6fdb95311d81f967ac798aa344a0dbb3b9193/packages/ui/source/components/Input.tsx#L22)
+[components/Input.tsx:23](https://github.com/jakubmazanec/tools/blob/0fd8250f7bb16805c7283ce82227af24c9a22333/packages/ui/source/components/Input.tsx#L23)
 
 ## Type Declaration
 
@@ -22,11 +22,3 @@ Defined in:
 #### themeDefinition.elements
 
 > `readonly` **elements**: \[`"root"`, `"input"`, `"icon"`, `"clearButton"`\]
-
-#### themeDefinition.variants
-
-> `readonly` **variants**: `object`
-
-#### themeDefinition.variants.disabled
-
-> `readonly` **disabled**: \[`true`, `false`\]

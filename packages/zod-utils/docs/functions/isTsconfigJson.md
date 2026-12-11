@@ -75,7 +75,7 @@
 > enable?: boolean; exclude?: string\[\]; include?: string\[\] \} \}
 
 Defined in:
-[utils/isTsconfigJson.ts:3](https://github.com/jakubmazanec/tools/blob/8fd6fdb95311d81f967ac798aa344a0dbb3b9193/packages/zod-utils/source/utils/isTsconfigJson.ts#L3)
+[utils/isTsconfigJson.ts:3](https://github.com/jakubmazanec/tools/blob/0fd8250f7bb16805c7283ce82227af24c9a22333/packages/zod-utils/source/utils/isTsconfigJson.ts#L3)
 
 ## Parameters
 

@@ -9,7 +9,7 @@
 > `ComponentRef`\<`T`\> & `PropsWithChildren` & `object`
 
 Defined in:
-[components/MenuItem.tsx:23](https://github.com/jakubmazanec/tools/blob/8fd6fdb95311d81f967ac798aa344a0dbb3b9193/packages/ui/source/components/MenuItem.tsx#L23)
+[components/MenuItem.tsx:19](https://github.com/jakubmazanec/tools/blob/0fd8250f7bb16805c7283ce82227af24c9a22333/packages/ui/source/components/MenuItem.tsx#L19)
 
 ## Type Parameters
 
@@ -26,3 +26,7 @@ Defined in:
 ### className?
 
 > `optional` **className?**: `string`
+
+### disabled?
+
+> `optional` **disabled?**: `boolean`

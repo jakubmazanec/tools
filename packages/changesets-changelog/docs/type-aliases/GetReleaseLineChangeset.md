@@ -7,7 +7,7 @@
 > **GetReleaseLineChangeset** = `NewChangeset` & `object`
 
 Defined in:
-[getReleaseLine.ts:4](https://github.com/jakubmazanec/tools/blob/8fd6fdb95311d81f967ac798aa344a0dbb3b9193/packages/changesets-changelog/source/getReleaseLine.ts#L4)
+[getReleaseLine.ts:4](https://github.com/jakubmazanec/tools/blob/0fd8250f7bb16805c7283ce82227af24c9a22333/packages/changesets-changelog/source/getReleaseLine.ts#L4)
 
 ## Type Declaration
 

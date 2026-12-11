@@ -7,7 +7,7 @@
 > **findExistingDirectory**(`searchPath`): `Promise`\<`string`\>
 
 Defined in:
-[findExistingDirectory.ts:16](https://github.com/jakubmazanec/tools/blob/8fd6fdb95311d81f967ac798aa344a0dbb3b9193/packages/fs-utils/source/findExistingDirectory.ts#L16)
+[findExistingDirectory.ts:16](https://github.com/jakubmazanec/tools/blob/0fd8250f7bb16805c7283ce82227af24c9a22333/packages/fs-utils/source/findExistingDirectory.ts#L16)
 
 Travels up the file system tree from a starting path and returns path of the first existing
 directory.

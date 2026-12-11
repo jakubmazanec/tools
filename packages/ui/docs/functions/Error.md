@@ -4,11 +4,10 @@
 
 # Function: Error()
 
-> **Error**\<`T`\>(`__namedParameters`): `ReactElement`\<`any`, `string` \|
-> `JSXElementConstructor`\<`any`\>\>
+> **Error**\<`T`\>(`__namedParameters`): `Element`
 
 Defined in:
-[components/Error.tsx:29](https://github.com/jakubmazanec/tools/blob/8fd6fdb95311d81f967ac798aa344a0dbb3b9193/packages/ui/source/components/Error.tsx#L29)
+[components/Error.tsx:35](https://github.com/jakubmazanec/tools/blob/0fd8250f7bb16805c7283ce82227af24c9a22333/packages/ui/source/components/Error.tsx#L35)
 
 ## Type Parameters
 
@@ -24,4 +23,4 @@ Defined in:
 
 ## Returns
 
-`ReactElement`\<`any`, `string` \| `JSXElementConstructor`\<`any`\>\>
+`Element`

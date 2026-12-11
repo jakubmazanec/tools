@@ -9,7 +9,7 @@
 > `ComponentRef`\<`T`\> & `PropsWithChildren` & `object`
 
 Defined in:
-[components/Error.tsx:21](https://github.com/jakubmazanec/tools/blob/8fd6fdb95311d81f967ac798aa344a0dbb3b9193/packages/ui/source/components/Error.tsx#L21)
+[components/Error.tsx:27](https://github.com/jakubmazanec/tools/blob/0fd8250f7bb16805c7283ce82227af24c9a22333/packages/ui/source/components/Error.tsx#L27)
 
 ## Type Parameters
 

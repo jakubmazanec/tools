@@ -7,4 +7,4 @@
 > `const` **warning**: `string`
 
 Defined in:
-[cli/source/ui/icons.ts:8](https://github.com/jakubmazanec/tools/blob/8fd6fdb95311d81f967ac798aa344a0dbb3b9193/packages/cli/source/ui/icons.ts#L8)
+[cli/source/ui/icons.ts:8](https://github.com/jakubmazanec/tools/blob/0fd8250f7bb16805c7283ce82227af24c9a22333/packages/cli/source/ui/icons.ts#L8)
