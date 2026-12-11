@@ -18,6 +18,10 @@ export const Disabled = {
   args: {disabled: true},
 } satisfies StoryObj<typeof meta>;
 
+export const Invalid = {
+  args: {invalid: true},
+} satisfies StoryObj<typeof meta>;
+
 export const WithIcon = {
   args: {icon: MagnifyingGlassIcon},
 } satisfies StoryObj<typeof meta>;

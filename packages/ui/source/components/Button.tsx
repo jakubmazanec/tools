@@ -14,13 +14,13 @@ import {
 } from '../theme/internals.js';
 import {type ComponentRef} from './ComponentRef.js';
 import {Icon} from './Icon.js';
+import {InternalButton} from './internals.js';
 import {Spinner} from './Spinner.js';
 
 export const useButtonTheme = createComponentTheme('Button', {
   variants: {
     variant: ['solid', 'outline', 'text', 'invisible'],
     size: ['small', 'medium', 'large'],
-    disabled: [true, false],
   },
 });
 
@@ -28,20 +28,20 @@ const BUTTON_ELEMENT = 'button';
 
 export type ButtonProps<T extends ElementType> = ComponentProps<typeof useButtonTheme> &
   ComponentRef<T> &
-  Omit<ComponentPropsWithoutRef<T>, 'type'> & {
+  Omit<ComponentPropsWithoutRef<T>, 'children' | 'renderAs' | 'type'> & {
     as?: T | undefined;
     submit?: boolean | undefined;
     idle?: boolean | undefined;
+    disabled?: boolean | undefined;
     autoFocus?: boolean | undefined;
     className?: string | undefined;
-    // ref?: Ref<R> | undefined;
-    children?: HeadlessButtonProps['children'] | undefined; // sadly, we cannot use `T`'s children type, because Headless UI always, if `children` is function, calls it with its own render props documented here: https://headlessui.com/react/button#using-render-props
+    children?: HeadlessButtonProps['children'] | undefined; // sadly, we cannot use `T`'s children type, because Headless UI always, if `children` is function, calls it with its own render props: https://headlessui.com/react/button#using-render-props
   };
 
 export function Button<T extends ElementType = typeof BUTTON_ELEMENT>({
   variant = 'solid',
   size = 'medium',
-  disabled = false,
+  disabled,
   as = BUTTON_ELEMENT as T,
   idle = true,
   autoFocus = false,
@@ -51,45 +51,49 @@ export function Button<T extends ElementType = typeof BUTTON_ELEMENT>({
   children,
   ...rest
 }: ButtonProps<T>) {
-  let theme = useButtonTheme({variant, size, disabled});
+  let theme = useButtonTheme({variant, size});
+  let pending = submit && !idle;
+  let enhancedChildren =
+    typeof children === 'function' ? null : (
+      Children.map(children, (child) => {
+        if (isValidElement(child) && (child.type === Icon || child.type === Spinner)) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any -- needed
+          return cloneElement<any>(child, {'data-slot': 'icon'});
+        }
+
+        if (!isValidElement(child) && typeof child === 'string') {
+          return <span data-slot="text">{child}</span>;
+        }
+
+        return child;
+      })
+    );
   let props: Record<string, unknown> = {
-    as,
-    ref,
-    className: theme(disabled ? 'pointer-events-none' : null, className),
-    disabled: disabled || (submit && !idle),
+    // Headless UI renders InternalButton, which gets `disabled` also from a Fieldset or Field.
+    as: InternalButton,
     autoFocus,
+    className: theme(null, className),
     'data-component': 'button',
+    'data-pending': pending ? '' : undefined,
+    // Headless UI ignores a parent's disabled state when given `false` here, so we must pass
+    // `undefined`.
+    disabled: pending || disabled ? true : undefined,
     ...rest,
+    renderAs: as,
+    type: submit ? 'submit' : 'button',
   };
 
-  if (as === BUTTON_ELEMENT) {
-    props.type = 'button';
-  }
-
-  if (submit) {
-    props.type = 'submit';
-  }
-
   if (typeof children === 'function') {
-    return <HeadlessButton {...props}>{children}</HeadlessButton>;
+    return (
+      <HeadlessButton {...props} ref={ref}>
+        {children}
+      </HeadlessButton>
+    );
   }
-
-  let enhancedChildren = Children.map(children, (child) => {
-    if (isValidElement(child) && (child.type === Icon || child.type === Spinner)) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- needed
-      return cloneElement<any>(child, {'data-slot': 'icon'});
-    }
-
-    if (!isValidElement(child) && typeof child === 'string') {
-      return <span data-slot="text">{child}</span>;
-    }
-
-    return child;
-  });
 
   return (
-    <HeadlessButton {...props}>
-      {submit && !idle ?
+    <HeadlessButton {...props} ref={ref}>
+      {pending ?
         <Spinner data-icon />
       : null}
       {enhancedChildren}
@@ -99,13 +103,16 @@ export function Button<T extends ElementType = typeof BUTTON_ELEMENT>({
 
 export const buttonTheme: ComponentTheme<typeof useButtonTheme> = {
   className:
-    'rounded-2 inline-flex items-center justify-center text-nowrap font-sans font-medium text-sm transition-colors',
+    'rounded-2 inline-flex items-center justify-center text-nowrap font-sans font-medium text-sm transition-colors cursor-pointer data-disabled:cursor-not-allowed',
   variants: {
     variant: {
-      solid: 'text-white bg-neutral-900 hover:bg-neutral-800',
-      outline: 'text-neutral-950 border-2 border-neutral-100 hover:border-neutral-200',
-      text: 'text-neutral-950 border-2 border-transparent hover:border-neutral-200',
-      invisible: 'cursor-default text-neutral-200 hover:text-neutral-600 select-none',
+      solid:
+        'text-white bg-neutral-900 hover:bg-neutral-800 data-disabled:not-data-pending:bg-neutral-200 data-disabled:not-data-pending:hover:bg-neutral-200 data-pending:hover:bg-neutral-900',
+      outline:
+        'text-neutral-950 border-2 border-neutral-100 hover:border-neutral-200 data-disabled:not-data-pending:text-neutral-200 data-disabled:hover:border-neutral-100',
+      text: 'text-neutral-950 border-2 border-transparent hover:border-neutral-200 data-disabled:not-data-pending:text-neutral-200 data-disabled:hover:border-transparent',
+      invisible:
+        'text-neutral-200 hover:text-neutral-600 select-none data-disabled:hover:text-neutral-200',
     },
     size: {
       small:
@@ -114,10 +121,6 @@ export const buttonTheme: ComponentTheme<typeof useButtonTheme> = {
         'leading-6 px-2.5 h-9 min-w-9 gap-x-1 *:first:data-[slot=icon]:-ml-1.5 *:last:data-[slot=icon]:-mr-1.5',
       large:
         'text-lg leading-6 px-3 h-10 min-w-10 gap-x-1 *:first:data-[slot=icon]:-ml-1 *:last:data-[slot=icon]:-mr-1',
-    },
-    disabled: {
-      true: '',
-      false: '',
     },
   },
   compoundVariants: [
@@ -150,26 +153,6 @@ export const buttonTheme: ComponentTheme<typeof useButtonTheme> = {
       variant: 'invisible',
       size: 'large',
       className: 'px-2 h-7 min-w-7',
-    },
-    {
-      variant: 'solid',
-      disabled: true,
-      className: 'text-white bg-neutral-200 hover:bg-neutral-200',
-    },
-    {
-      variant: 'outline',
-      disabled: true,
-      className: 'text-neutral-200 hover:border-neutral-100',
-    },
-    {
-      variant: 'text',
-      disabled: true,
-      className: 'text-neutral-200 hover:border-transparent',
-    },
-    {
-      variant: 'invisible',
-      disabled: true,
-      className: 'text-neutral-200 ',
     },
   ],
 };

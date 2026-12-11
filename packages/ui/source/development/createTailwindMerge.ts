@@ -2,7 +2,6 @@ import {extendTailwindMerge, twMerge} from 'tailwind-merge';
 import {type Config as TailwindConfig} from 'tailwindcss';
 
 const THEME_SCALES = [
-  'color',
   'font',
   'text',
   'weight',
