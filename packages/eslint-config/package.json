@@ -52,7 +52,7 @@
   },
   "devDependencies": {
     "@types/confusing-browser-globals": "^1.0.3",
-    "@types/eslint-config-prettier": "^6.11.3",
+    "@types/eslint-config-prettier": "^10.1.8",
     "@types/eslint-plugin-jsx-a11y": "^6.10.1",
     "@types/lodash": "^4.17.27",
     "@types/node": "^26.6.6",
