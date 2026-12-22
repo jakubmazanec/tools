@@ -23,6 +23,11 @@ export const CHANGELOG_PACKAGE_NAME = '@jakubmazanec/changesets-changelog';
 export const MAIN_BRANCH_NAMES = new Set(['main', 'master']);
 export const DEVELOPMENT_BRANCH_NAMES = new Set(['dev', 'develop', 'development']);
 
+export const AGENT_FILES: Record<string, {instructionsFile: string; skillsDirectory: string}> = {
+  'claude-code': {instructionsFile: 'CLAUDE.md', skillsDirectory: '.claude/skills'},
+  opencode: {instructionsFile: 'AGENTS.md', skillsDirectory: '.opencode/skills'},
+};
+
 export const LINT_IGNORES = [
   '.cache/**',
   '.turbo/**',

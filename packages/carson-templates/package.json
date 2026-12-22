@@ -39,6 +39,7 @@
     "@jakubmazanec/carson": "^4.0.0",
     "@jakubmazanec/eslint-config": "^6.0.0",
     "@jakubmazanec/fs-utils": "^1.0.0",
+    "@jakubmazanec/template": "^3.0.0",
     "@types/fs-extra": "^11.0.4",
     "@types/lodash": "^4.17.27",
     "@types/node": "^26.6.6",
