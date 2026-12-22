@@ -11,5 +11,6 @@ export * from './getReferences.js';
 export * from './getSkillsDirectory.js';
 export * from './getWorkspaceName.js';
 export * from './hasProjectBrowserTests.js';
+export * from './mergeUpstreamSkills.js';
 export {default as lodash} from 'lodash';
 export {default as semver} from 'semver';
