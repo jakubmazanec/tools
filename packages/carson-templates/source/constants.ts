@@ -193,6 +193,18 @@ export const DEPENDENCY_VERSIONS: Record<string, string> = {
 // `create-dependencies-changeset.mts`; templates require what this package itself requires
 Object.assign(DEPENDENCY_VERSIONS, templatesPackageJson.engines);
 
+export type SkillSource = {
+  version?: string;
+  commit: string;
+  path?: string;
+  skills: Record<string, string>;
+};
+export type SkillSources = Record<string, SkillSource>;
+
+export const SESSION_START_SKILL_NAME = 'carson-use-skills';
+
+export const SKILL_SOURCES: SkillSources = {};
+
 // tests
 export const TEST_GLOB = 'tests/**/*.test.?(c|m)[jt]s?(x)';
 export const BROWSER_TEST_GLOB = 'tests/**/*.browser.test.?(c|m)[jt]s?(x)';
