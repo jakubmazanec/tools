@@ -12,3 +12,4 @@ export const WORKSPACE_SNAPSHOT_FILENAME = 'workspace.snapshot';
 export const TEMPLATES_PATH = 'templates';
 export const TEMPLATE_CONFIG_FILENAME = 'config.json';
 export const PACKAGE_JSON_FILENAME = 'package.json';
+export const PRETTIER_IGNORE_FILENAME = '.prettierignore';
