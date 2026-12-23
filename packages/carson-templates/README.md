@@ -37,8 +37,7 @@ A workspace uses these templates when its `.carson/workspace.json` names one of 
 ### AI agents
 
 The optional `agent` setting generates files for an AI coding agent. Without it, no agent files are
-generated. Any value other than `"claude-code"` or `"opencode"` makes `carson update workspace`
-fail.
+generated. Any other name makes `npx carson update workspace` fail.
 
 | Generated          | `"claude-code"`                                                               | `"opencode"`                                |
 | ------------------ | ----------------------------------------------------------------------------- | ------------------------------------------- |
@@ -49,7 +48,9 @@ fail.
 
 Both values also generate a "Development" section in the root `README.md` (between
 `<!-- development -->` markers), `decisions/template.md` and entries in `.gitignore`,
-`.prettierignore` and `.gitattributes`.
+`.prettierignore` and `.gitattributes`. New workspaces get the
+`<!-- development --><!-- development -->` markers; an existing README needs the marker pair added
+once by hand, because without the markers Carson silently writes nothing there.
 
 Start Claude Code at the repository root. It loads project settings and hooks only from the folder
 where the session starts.
