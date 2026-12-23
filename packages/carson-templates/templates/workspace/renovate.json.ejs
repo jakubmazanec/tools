@@ -25,7 +25,13 @@ let renovateConfig = lodash.merge(
       'workarounds:all',
     ],
 
-    enabledManagers: ['npm', 'nodenv', 'nvm', 'github-actions'],
+    enabledManagers: [
+      'npm',
+      'nodenv',
+      'nvm',
+      'github-actions',
+      ...(hasTemplatesProject ? ['custom.regex'] : []),
+    ],
     rangeStrategy: 'bump',
     minimumReleaseAge: '14 days',
 
@@ -50,6 +56,16 @@ let renovateConfig = lodash.merge(
         groupName: 'Carson',
         separateMajorMinor: false,
       },
+      ...(hasTemplatesProject ?
+        [
+          {
+            matchManagers: ['custom.regex'],
+            groupName: 'Skills',
+            minimumReleaseAge: '60 days',
+            schedule: ['at any time'],
+          },
+        ]
+      : []),
     ],
   },
   hasTemplatesProject ?
@@ -57,6 +73,16 @@ let renovateConfig = lodash.merge(
       'github-actions': {
         managerFilePatterns: [`/${hasTemplatesProject.relativePath}/templates/.+\\.ya?ml\\.ejs$/`],
       },
+      customManagers: [
+        {
+          customType: 'regex',
+          managerFilePatterns: [`/^${hasTemplatesProject.relativePath}/source/constants\\.ts$/`],
+          matchStrings: [
+            "'(?<depName>[^']+)': \\{\\s*version: '(?<currentValue>[^']+)',\\s*commit: '(?<currentDigest>[0-9a-f]{40})'",
+          ],
+          datasourceTemplate: 'github-tags',
+        },
+      ],
     }
   : {},
   workspace.config.overrides?.renovate ?? {},
