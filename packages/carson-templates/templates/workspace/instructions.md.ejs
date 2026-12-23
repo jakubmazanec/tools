@@ -1,0 +1,12 @@
+---
+to: <%- getInstructionsFile(workspace) %>
+if: <%- Boolean(workspace.config.agent) %>
+strategy: overwrite
+---
+<% if (workspace.config.agent === 'claude-code') { -%>
+@README.md
+
+<% } -%>
+Decisions are recorded in `decisions/`, one file each (format in `decisions/template.md`). Before
+changing code, check the file names there for decisions that concern it. When you make or find a
+decision worth keeping, add a record.

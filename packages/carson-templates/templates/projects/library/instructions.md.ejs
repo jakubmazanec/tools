@@ -1,0 +1,7 @@
+---
+to: <%- getInstructionsFile(workspace) %>
+if: <%- Boolean(workspace.config.agent) %>
+strategy: overwrite
+---
+<%# TODO: package-specific instructions (iteration 2) -%>
+Package `<%- project.name %>`. <%- project.packageJson.description ?? '' %>
