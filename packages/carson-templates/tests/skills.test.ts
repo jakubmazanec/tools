@@ -98,6 +98,17 @@ describe('skill templates', () => {
     );
   });
 
+  test.each(['carson-update-template-dependencies', 'carson-resolve-skill-conflicts'])(
+    'renders %s only where carson-templates is present',
+    async (name) => {
+      await expect(
+        renderTemplate(`${SKILLS_DIRECTORY}/${name}/SKILL.md.ejs`, {
+          workspace: createTestWorkspace({agent: 'claude-code'}),
+        }),
+      ).resolves.toEqual([]);
+    },
+  );
+
   test('leaves nothing for the rename transform', () => {
     for (let {body, upstream} of FETCHED_TEMPLATES) {
       expect(body).toBe(renameSkillText(body, upstream!, SKILL_SOURCES));
