@@ -1,0 +1,6 @@
+---
+to: 'opencode.json'
+if: <%- workspace.config.agent === 'opencode' %>
+strategy: overwrite
+---
+<%- JSON.stringify({$schema: 'https://opencode.ai/config.json', instructions: ['README.md'], plugins: ['-superpowers', '-ponytail']}) %>
