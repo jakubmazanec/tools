@@ -17,6 +17,7 @@ const RUN_PATH = `${SKILLS_PATH}/carson-alpha/scripts/run.sh.ejs`;
 const NEW_PATH = `${SKILLS_PATH}/carson-alpha/scripts/new.sh.ejs`;
 const ALPHA_TEXT =
   '---\nname: alpha\ndescription: Alpha.\n---\nLine one.\nUse kit:beta next.\nLine three.\n';
+const EMPTY_SOURCES = 'export const SKILL_SOURCES: SkillSources = {};\n';
 let root: string;
 let upstream: string;
 let workspace: string;
@@ -69,7 +70,7 @@ async function setSources({
 }: {
   version?: string;
   commit: string;
-  skills?: Record<string, string>;
+  skills?: Record<string, string> | undefined;
   commentCommit?: string;
 }) {
   let comment =
@@ -96,10 +97,13 @@ async function tweak(file: string, from: string, to: string) {
   await commitFiles(workspace, {[file]: (await read(file)).replace(from, to)});
 }
 
-async function updateKit(files: Record<string, string | undefined>) {
+async function updateKit(
+  files: Record<string, string | undefined>,
+  skills?: Record<string, string>,
+) {
   let v2 = await commitFiles(upstream, files);
 
-  await setSources({version: 'v1.0.1', commit: v2, commentCommit: v1});
+  await setSources({version: 'v1.0.1', commit: v2, commentCommit: v1, skills});
 
   return v2;
 }
@@ -121,9 +125,7 @@ describe(mergeUpstreamSkills, () => {
       'skills/beta/SKILL.md': '---\nname: beta\n---\nBeta.\n',
     });
 
-    await commitFiles(workspace, {
-      [CONSTANTS_PATH]: 'export const SKILL_SOURCES: SkillSources = {};\n',
-    });
+    await commitFiles(workspace, {[CONSTANTS_PATH]: EMPTY_SOURCES});
 
     vitest.stubEnv('GIT_CONFIG_COUNT', '1');
     vitest.stubEnv(
@@ -296,6 +298,49 @@ describe(mergeUpstreamSkills, () => {
     );
     await expect(read(changesetPath!)).resolves.toContain(
       "'@jakubmazanec/carson-templates': minor",
+    );
+  });
+
+  test('keeps a tweak when upstream renames a skill folder', async () => {
+    await importKit();
+    await tweak(ALPHA_PATH, 'Line one.', 'Line one, tweaked.');
+    await updateKit(
+      {
+        'skills/alpha/SKILL.md': undefined,
+        'skills/alpha/scripts/run.sh': undefined,
+        'skills/alpha-new/SKILL.md': ALPHA_TEXT.replace('name: alpha', 'name: alpha-new').replace(
+          'Line three.',
+          'Line three, new.',
+        ),
+        'skills/alpha-new/scripts/run.sh': 'echo run\n',
+      },
+      {'alpha-new': 'carson-alpha', beta: 'carson-beta'},
+    );
+
+    let {conflicts} = await merge();
+
+    await expect(read(ALPHA_PATH)).resolves.toBe(
+      `${getHeader('carson-alpha/SKILL.md')}---\nname: carson-alpha\ndescription: Alpha.\n---\nLine one, tweaked.\nUse carson-beta next.\nLine three, new.\n`,
+    );
+    await expect(fs.pathExists(path.join(workspace, RUN_PATH))).resolves.toBe(true);
+    expect(conflicts).toEqual([]);
+  });
+
+  test('deletes the skills of a removed upstream', async () => {
+    await importKit();
+    await commitFiles(workspace, {[CONSTANTS_PATH]: EMPTY_SOURCES});
+
+    let {changesetPath} = await merge();
+    let betaPath = `${SKILLS_PATH}/carson-beta/SKILL.md.ejs`;
+
+    await expect(fs.pathExists(path.join(workspace, SKILLS_PATH, 'carson-alpha'))).resolves.toBe(
+      false,
+    );
+    await expect(fs.pathExists(path.join(workspace, SKILLS_PATH, 'carson-beta'))).resolves.toBe(
+      false,
+    );
+    await expect(read(changesetPath!)).resolves.toBe(
+      `---\n'@jakubmazanec/carson-templates': minor\n---\nSkills from \`acme/kit\` removed. Removed: \`${ALPHA_PATH}\`, \`${RUN_PATH}\`, \`${betaPath}\`. Check: \`${RUN_PATH}\`.\n`,
     );
   });
 
