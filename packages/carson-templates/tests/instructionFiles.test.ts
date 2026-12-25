@@ -27,6 +27,11 @@ describe('instruction files', () => {
     expect(opencode).toHaveLength(1);
     expect(opencode[0]?.to).toBe('AGENTS.md');
     expect(opencode[0]?.content).toMatch(/^Decisions are recorded in `decisions\/`/);
+
+    for (let render of [...claudeCode, ...opencode]) {
+      expect(render.content).toContain('Always ask for approval before updating memory.');
+    }
+
     await expect(renderTemplate(template, {workspace: createTestWorkspace()})).resolves.toEqual([]);
   });
 
