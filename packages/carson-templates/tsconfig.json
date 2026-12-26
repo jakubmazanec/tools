@@ -38,6 +38,9 @@
     },
     {
       "path": "../../packages/fs-utils"
+    },
+    {
+      "path": "../../packages/template"
     }
   ]
 }

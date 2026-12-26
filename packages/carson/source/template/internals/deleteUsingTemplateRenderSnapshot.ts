@@ -26,7 +26,7 @@ export async function deleteUsingTemplateRenderSnapshot(
     }
 
     let existingContent = await fs.readFile(to, {encoding: 'utf8'});
-    let newContent = await prettify(templateRenderSnapshot.content, to);
+    let newContent = await prettify(templateRenderSnapshot.content, to, basePath);
 
     if (existingContent.trim() === newContent.trim()) {
       await fs.rm(to);

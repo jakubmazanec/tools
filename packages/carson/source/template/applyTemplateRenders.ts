@@ -1,8 +1,9 @@
 import fs from 'fs-extra';
+import _ from 'lodash';
 import path from 'node:path';
 import prettier from 'prettier';
 
-import {CARSON_CONFIG_DIRECTORY} from '../constants.js';
+import {CARSON_CONFIG_DIRECTORY, PRETTIER_IGNORE_FILENAME} from '../constants.js';
 import {CarsonTemplateError} from './CarsonTemplateError.js';
 import {
   createUsingTemplateRender,
@@ -96,8 +97,12 @@ export async function applyTemplateRenders({
     }
   }
 
-  // third, we apply strategies that change files
-  for (let templateRender of templateRenders) {
+  // third, we apply strategies that change files; `.prettierignore` goes first, because files it
+  // lists must not be formatted
+  for (let templateRender of _.sortBy(
+    templateRenders,
+    (templateRender) => templateRender.attributes.to !== PRETTIER_IGNORE_FILENAME,
+  )) {
     let strategy =
       typeof templateRender.attributes.strategy === 'string' ?
         templateRender.attributes.strategy
