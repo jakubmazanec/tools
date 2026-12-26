@@ -43,6 +43,18 @@ function alternation(words: string[]) {
 }
 
 describe('skill templates', () => {
+  test('has merged every skill source', () => {
+    let constants = fs.readFileSync(path.resolve(TEMPLATES_PATH, '../source/constants.ts'), 'utf8');
+
+    // only the merge updates the commit in the attribution comment
+    expect(
+      SOURCES.filter(
+        ([upstream, {commit}]) =>
+          !constants.includes(`https://github.com/${upstream}/tree/${commit}`),
+      ).map(([upstream]) => upstream),
+    ).toEqual([]);
+  });
+
   test('has no conflict markers', () => {
     expect(TEMPLATES.filter(({text}) => /^<{7} yours/m.test(text)).map(({file}) => file)).toEqual(
       [],
@@ -98,7 +110,7 @@ describe('skill templates', () => {
     );
   });
 
-  test.each(['carson-update-template-dependencies', 'carson-resolve-skill-conflicts'])(
+  test.each(['carson-update-template-dependencies', 'carson-update-upstream-skills'])(
     'renders %s only where carson-templates is present',
     async (name) => {
       await expect(

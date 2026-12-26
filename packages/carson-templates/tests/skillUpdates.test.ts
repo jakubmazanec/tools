@@ -21,14 +21,6 @@ async function renderRenovateConfig(hasTemplatesProject: boolean) {
   return JSON.parse(render!.content) as RenovateConfig;
 }
 
-async function renderWorkflow(hasTemplatesProject: boolean) {
-  let [render] = await renderTemplate('workspace/.github/workflows/update-pull-request.yaml.ejs', {
-    workspace: createTestWorkspace({hasTemplatesProject}),
-  });
-
-  return render!.content;
-}
-
 function findSources(constantsFile: string, matchString: string) {
   return [...constantsFile.matchAll(new RegExp(matchString, 'g'))].map((match) => {
     let {depName, currentValue, currentDigest} = match.groups!;
@@ -52,19 +44,6 @@ describe('upstream skill updates', () => {
         workspace: createTestWorkspace(),
       }),
     ).resolves.toEqual([]);
-  });
-
-  test('runs the merge between Generate changeset and Update Carson', async () => {
-    let workflow = await renderWorkflow(true);
-
-    expect(workflow.indexOf('- name: Generate changeset')).toBeLessThan(
-      workflow.indexOf('- name: Merge upstream skills'),
-    );
-    expect(workflow.indexOf('- name: Merge upstream skills')).toBeLessThan(
-      workflow.indexOf('- name: Update Carson'),
-    );
-    expect(workflow).toContain('run: npx tsx tools/scripts/merge-upstream-skills.mts');
-    await expect(renderWorkflow(false)).resolves.not.toContain('Merge upstream skills');
   });
 
   test('tracks skill sources in Renovate only where carson-templates is present', async () => {

@@ -3,15 +3,9 @@ import _ from 'lodash';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import semver from 'semver';
 import {simpleGit, type SimpleGit} from 'simple-git';
 
-import {
-  SESSION_START_SKILL_NAME,
-  type SkillSource,
-  type SkillSources,
-  TEMPLATE_PACKAGE_NAME,
-} from './constants.js';
+import {SESSION_START_SKILL_NAME, type SkillSources, TEMPLATE_PACKAGE_NAME} from './constants.js';
 import {parseSkillSources, SKILL_PATH_REGEXP} from './parseSkillSources.js';
 import {renameSkillText} from './renameSkillText.js';
 
@@ -28,52 +22,47 @@ function createGit(baseDir: string) {
   });
 }
 
-function getTemplateTo(skill: string, file: string) {
-  return `${skill}/${skill === SESSION_START_SKILL_NAME && file === 'SKILL.md' ? 'session-start.md' : file}`;
-}
-
 function withNewline(text: string) {
   return text.replace(/\n?$/, '\n');
 }
 
-async function readUpstream(
+async function readUpstreamSkill(
   git: SimpleGit,
   key: string,
   commit: string,
-  source: SkillSource,
+  skill: string,
   sources: SkillSources,
 ) {
-  let bodies = new Map<string, Map<string, string>>();
+  let directory = `${sources[key]?.path ?? 'skills'}/${skill}/`;
+  let files = new Map<string, string>();
 
-  for (let skill of Object.keys(source.skills)) {
-    let tree = `${commit}:${source.path ?? 'skills'}/${skill}`;
-    let files = new Map<string, string>();
+  // unlike `<commit>:<directory>`, a path lists nothing when the folder does not exist
+  for (let line of (await git.raw(['ls-tree', '-r', '--name-only', commit, directory])).split(
+    '\n',
+  )) {
+    if (line) {
+      let file = line.slice(directory.length);
 
-    bodies.set(skill, files);
-
-    for (let file of (await git.raw(['ls-tree', '-r', '--name-only', tree])).split('\n')) {
-      if (file) {
-        if (!SKILL_PATH_REGEXP.test(file)) {
-          throw new Error(`Unsafe upstream path "${skill}/${file}" in "${key}"`);
-        }
-
-        let content = (await git.binaryCatFile(['blob', `${tree}/${file}`])) as Buffer;
-
-        if (content.includes(0)) {
-          throw new Error(`NUL byte in upstream file "${skill}/${file}" in "${key}"`);
-        }
-
-        files.set(
-          file,
-          renameSkillText(content.toString(), key, sources).replaceAll(/<%|%>/g, (match) =>
-            match.replace('%', '%%'),
-          ),
-        );
+      if (!SKILL_PATH_REGEXP.test(file)) {
+        throw new Error(`Unsafe upstream path "${skill}/${file}" in "${key}"`);
       }
+
+      let content = (await git.binaryCatFile(['blob', `${commit}:${line}`])) as Buffer;
+
+      if (content.includes(0)) {
+        throw new Error(`NUL byte in upstream file "${skill}/${file}" in "${key}"`);
+      }
+
+      files.set(
+        file,
+        renameSkillText(content.toString(), key, sources).replaceAll(/<%|%>/g, (match) =>
+          match.replace('%', '%%'),
+        ),
+      );
     }
   }
 
-  return bodies;
+  return files;
 }
 
 export async function mergeUpstreamSkills({
@@ -85,23 +74,19 @@ export async function mergeUpstreamSkills({
   let skillsPath = path.posix.join(templatesProjectPath, 'templates/workspace/skills');
 
   // a second run over a conflicted file would nest the conflict markers
-  if (!(await git.status(['--', constantsPath, skillsPath])).isClean()) {
-    throw new Error(
-      `Refusing to run with uncommitted changes in ${constantsPath} or ${skillsPath}`,
-    );
+  if (!(await git.status(['--', skillsPath])).isClean()) {
+    throw new Error(`Refusing to run with uncommitted changes in ${skillsPath}`);
   }
 
-  let oldSources = parseSkillSources(await git.show([`HEAD~1:./${constantsPath}`]));
   let constants = await fs.promises.readFile(path.resolve(cwd, constantsPath), 'utf8');
   let sources = parseSkillSources(constants);
-  let headNames = new Set(Object.values(sources).flatMap(({skills}) => Object.values(skills)));
   let templates = new Map<string, string>();
+  let folders = new Set<string | undefined>();
   let changes = new Map<string, string | undefined>();
-  let removedDirectories: string[] = [];
   let paragraphs: string[] = [];
-  let isPatch = true;
 
   for (let file of await glob('**', {cwd: path.resolve(cwd, skillsPath), dot: true})) {
+    folders.add(file.split('/')[0]);
     templates.set(
       `${skillsPath}/${file}`,
       await fs.promises.readFile(path.resolve(cwd, skillsPath, file), 'utf8'),
@@ -115,156 +100,117 @@ export async function mergeUpstreamSkills({
 
     await temporaryGit.init(true);
 
-    for (let key of _.union(Object.keys(oldSources), Object.keys(sources))) {
+    for (let [key, source] of Object.entries(sources)) {
       let url = `https://github.com/${key}`;
-      let old = oldSources[key];
-      let source = sources[key];
-      let oldEntries = Object.entries(old?.skills ?? {});
-      let summary = `Skills from \`${key}\` removed.`;
-      let keyChanges = new Map<string, string | undefined>();
+      let baseCommit = new RegExp(`${_.escapeRegExp(url)}/tree/([0-9a-f]{40})`).exec(
+        constants,
+      )?.[1];
 
-      for (let [, oldName] of oldEntries) {
-        // a folder still mapped at `HEAD` (an upstream rename, a swap) is rewritten, not removed
-        if (!headNames.has(oldName)) {
-          removedDirectories.push(`${skillsPath}/${oldName}`);
-
-          for (let file of templates.keys()) {
-            if (file.startsWith(`${skillsPath}/${oldName}/`)) {
-              keyChanges.set(file, undefined);
-            }
-          }
-        }
+      if (baseCommit === undefined) {
+        throw new Error(`Missing attribution comment for "${key}"`);
       }
 
-      if (source) {
-        let baseCommit = new RegExp(`${_.escapeRegExp(url)}/tree/([0-9a-f]{40})`).exec(
-          constants,
-        )?.[1];
+      let skills = Object.entries(source.skills).filter(
+        ([, name]) => baseCommit !== source.commit || !folders.has(name),
+      );
 
-        if (baseCommit === undefined) {
-          throw new Error(`Missing attribution comment for "${key}"`);
-        }
-
-        if (old && baseCommit === source.commit && _.isEqual(old.skills, source.skills)) {
-          continue;
-        }
-
-        let version = source.version ?? source.commit.slice(0, 7);
-
-        summary =
-          old ?
-            `Skills from \`${key}\` updated from \`${old.version ?? baseCommit.slice(0, 7)}\` to \`${version}\` (${url}/compare/${baseCommit}...${source.commit}).`
-          : `Skills from \`${key}\` imported at \`${version}\`.`;
-        constants = constants.replaceAll(
-          new RegExp(`(${_.escapeRegExp(url)}/(?:tree|blob)/)[0-9a-f]{40}`, 'g'),
-          `$1${source.commit}`,
-        );
-
-        await temporaryGit.fetch([
-          '--depth',
-          '1',
-          url,
-          ...new Set(old ? [baseCommit, source.commit] : [source.commit]),
-        ]);
-
-        let baseBodies =
-          old ?
-            await readUpstream(temporaryGit, key, baseCommit, old, oldSources)
-          : new Map<string, Map<string, string>>();
-        let nextBodies = await readUpstream(temporaryGit, key, source.commit, source, sources);
-
-        for (let [skill, name] of Object.entries(source.skills)) {
-          // after an upstream rename, the old skill mapped to the same name is the base
-          let [oldSkill, oldName] = oldEntries.find(([entrySkill]) => entrySkill === skill) ??
-            oldEntries.find(
-              ([entrySkill, entryName]) =>
-                entryName === name && !Object.hasOwn(source.skills, entrySkill),
-            ) ?? [skill, name];
-          let baseFiles = baseBodies.get(oldSkill) ?? new Map<string, string>();
-          let nextFiles = nextBodies.get(skill) ?? new Map<string, string>();
-
-          for (let rest of new Set([...baseFiles.keys(), ...nextFiles.keys()])) {
-            let to = getTemplateTo(name, rest);
-            let yours = templates
-              .get(`${skillsPath}/${getTemplateTo(oldName, rest)}.ejs`)
-              ?.replace(/^---\n[\S\s]*?\n---\n/, '');
-            let base = baseFiles.get(rest);
-            let next = nextFiles.get(rest);
-            let body: string | undefined;
-
-            if (next === undefined) {
-              body =
-                yours === undefined || yours === base ?
-                  undefined
-                : `<<<<<<< yours\n${withNewline(yours)}=======\n>>>>>>> upstream-new (deleted upstream)\n`;
-            } else if (base === undefined) {
-              body =
-                yours === undefined || yours === next ?
-                  next
-                : `<<<<<<< yours\n${withNewline(yours)}=======\n${withNewline(next)}>>>>>>> upstream-new\n`;
-            } else if (yours === undefined) {
-              body =
-                base === next ? undefined : (
-                  `<<<<<<< yours (deleted)\n=======\n${withNewline(next)}>>>>>>> upstream-new\n`
-                );
-            } else {
-              for (let [fileName, text] of Object.entries({yours, base, next})) {
-                await fs.promises.writeFile(path.join(temporaryDirectory, fileName), text);
-              }
-
-              // writes the result into `yours`; resolves on conflicts, which write no stderr
-              await temporaryGit.raw([
-                'merge-file',
-                '--diff3',
-                '-L',
-                'yours',
-                '-L',
-                'upstream-old',
-                '-L',
-                'upstream-new',
-                'yours',
-                'base',
-                'next',
-              ]);
-
-              body = await fs.promises.readFile(path.join(temporaryDirectory, 'yours'), 'utf8');
-            }
-
-            keyChanges.set(
-              `${skillsPath}/${to}.ejs`,
-              body === undefined ? undefined : (
-                `---\nto: <%- getSkillsDirectory(workspace) %>/${to}\nif: <%- Boolean(workspace.config.agent) %>\nstrategy: overwrite\n---\n${body}`
-              ),
-            );
-          }
-        }
-      }
-
-      for (let [file, content] of keyChanges) {
-        if (content === templates.get(file)) {
-          keyChanges.delete(file);
-        }
-      }
-
-      if (keyChanges.size === 0) {
+      if (skills.length === 0) {
         continue;
       }
 
-      let files = [...keyChanges.keys()].sort();
-      let oldVersion = semver.coerce(old?.version);
-      let newVersion = semver.coerce(source?.version);
+      let files: string[] = [];
 
-      isPatch &&=
-        oldVersion !== null &&
-        newVersion !== null &&
-        semver.diff(oldVersion, newVersion) === 'patch' &&
-        _.isEqual(old?.skills, source?.skills);
+      constants = constants.replaceAll(
+        new RegExp(`(${_.escapeRegExp(url)}/(?:tree|blob)/)[0-9a-f]{40}`, 'g'),
+        `$1${source.commit}`,
+      );
+
+      await temporaryGit.fetch(['--depth', '1', url, ...new Set([baseCommit, source.commit])]);
+
+      for (let [skill, name] of skills) {
+        let baseFiles =
+          folders.has(name) ?
+            await readUpstreamSkill(temporaryGit, key, baseCommit, skill, sources)
+          : new Map<string, string>();
+        let nextFiles = await readUpstreamSkill(temporaryGit, key, source.commit, skill, sources);
+
+        if (nextFiles.size === 0) {
+          throw new Error(`Missing upstream skill "${skill}" in "${key}"`);
+        }
+
+        for (let rest of new Set([...baseFiles.keys(), ...nextFiles.keys()])) {
+          let to = `${name}/${name === SESSION_START_SKILL_NAME && rest === 'SKILL.md' ? 'session-start.md' : rest}`;
+          let file = `${skillsPath}/${to}.ejs`;
+          let yours = templates.get(file)?.replace(/^---\n[\S\s]*?\n---\n/, '');
+          let base = baseFiles.get(rest);
+          let next = nextFiles.get(rest);
+          let body: string | undefined;
+
+          if (next === undefined) {
+            body =
+              yours === undefined || yours === base ?
+                undefined
+              : `<<<<<<< yours\n${withNewline(yours)}=======\n>>>>>>> upstream-new (deleted upstream)\n`;
+          } else if (base === undefined) {
+            body =
+              yours === undefined || yours === next ?
+                next
+              : `<<<<<<< yours\n${withNewline(yours)}=======\n${withNewline(next)}>>>>>>> upstream-new\n`;
+          } else if (yours === undefined) {
+            body =
+              base === next ? undefined : (
+                `<<<<<<< yours (deleted)\n=======\n${withNewline(next)}>>>>>>> upstream-new\n`
+              );
+          } else {
+            for (let [fileName, text] of Object.entries({yours, base, next})) {
+              await fs.promises.writeFile(path.join(temporaryDirectory, fileName), text);
+            }
+
+            // writes the result into `yours`; resolves on conflicts, which write no stderr
+            await temporaryGit.raw([
+              'merge-file',
+              '--diff3',
+              '-L',
+              'yours',
+              '-L',
+              'upstream-old',
+              '-L',
+              'upstream-new',
+              'yours',
+              'base',
+              'next',
+            ]);
+
+            body = await fs.promises.readFile(path.join(temporaryDirectory, 'yours'), 'utf8');
+          }
+
+          let content =
+            body === undefined ? undefined : (
+              `---\nto: <%- getSkillsDirectory(workspace) %>/${to}\nif: <%- Boolean(workspace.config.agent) %>\nstrategy: overwrite\n---\n${body}`
+            );
+
+          if (content !== templates.get(file)) {
+            files.push(file);
+            changes.set(file, content);
+          }
+        }
+      }
+
+      if (files.length === 0) {
+        continue;
+      }
+
+      let version = source.version ?? source.commit.slice(0, 7);
+
+      files.sort();
       paragraphs.push(
         [
-          summary,
+          baseCommit === source.commit ?
+            `Skills from \`${key}\` imported at \`${version}\`.`
+          : `Skills from \`${key}\` updated from \`${baseCommit.slice(0, 7)}\` to \`${version}\` (${url}/compare/${baseCommit}...${source.commit}).`,
           ...Object.entries({
             Added: files.filter((file) => !templates.has(file)),
-            Removed: files.filter((file) => keyChanges.get(file) === undefined),
+            Removed: files.filter((file) => changes.get(file) === undefined),
             Check: files.filter(
               (file) =>
                 !file.endsWith('.md.ejs') ||
@@ -276,7 +222,6 @@ export async function mergeUpstreamSkills({
             .map(([label, list]) => `${label}: ${list.map((file) => `\`${file}\``).join(', ')}.`),
         ].join(' '),
       );
-      changes = new Map([...changes, ...keyChanges]);
     }
   } finally {
     await fs.promises.rm(temporaryDirectory, {recursive: true, force: true});
@@ -295,12 +240,8 @@ export async function mergeUpstreamSkills({
   if (changesetPath !== undefined) {
     changes.set(
       changesetPath,
-      `---\n'${TEMPLATE_PACKAGE_NAME}': ${isPatch ? 'patch' : 'minor'}\n---\n${paragraphs.join('\n\n')}\n`,
+      `---\n'${TEMPLATE_PACKAGE_NAME}': minor\n---\n${paragraphs.join('\n\n')}\n`,
     );
-  }
-
-  for (let directory of removedDirectories) {
-    await fs.promises.rm(path.resolve(cwd, directory), {recursive: true, force: true});
   }
 
   for (let [file, content] of changes) {

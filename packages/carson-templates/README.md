@@ -63,9 +63,11 @@ back on, and `"disableAllHooks": true` turns off the repository's hooks.
 Removing `agent` deletes the generated files at the next update. Empty folders and the README
 markers stay.
 
-A workspace that contains `@jakubmazanec/carson-templates` also gets
-`tools/scripts/merge-upstream-skills.mts`, a step in the pull request update workflow and a Renovate
-rule, whether or not `agent` is set. They keep the skills derived from upstream projects updated.
+A workspace that contains `@jakubmazanec/carson-templates` also gets the command
+`npx tsx tools/scripts/merge-upstream-skills.mts` and a Renovate rule, whether or not `agent` is
+set. Renovate opens a pull request when an upstream project of the derived skills has a new version.
+The upstream changes are then merged by hand, with the `carson-update-upstream-skills` skill or the
+command.
 
 ## Documentation
 

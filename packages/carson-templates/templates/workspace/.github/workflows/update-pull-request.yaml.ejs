@@ -46,15 +46,6 @@ jobs:
       - name: Generate changeset
         run: npx tsx tools/scripts/create-dependencies-changeset.mts
 
-<%
-if (workspace.projects.some((project) => project.name === TEMPLATE_PACKAGE_NAME)) {
--%>
-      - name: Merge upstream skills
-        run: npx tsx tools/scripts/merge-upstream-skills.mts
-
-<%
-}
--%>
       - name: Update Carson
         run: |
           npm install
