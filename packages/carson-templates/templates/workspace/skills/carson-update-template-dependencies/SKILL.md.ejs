@@ -12,14 +12,14 @@ description:
 
 # Updating Carson template dependencies
 
-A major bump of anything whoch has version defined via `DEPENDENCY_VERSIONS`, or bump directly in
+A major bump of anything which has version defined via `DEPENDENCY_VERSIONS`, or bump directly in
 some Carson template files, is a breaking change to `@jakubmazanec/carson-templates`. Renovate
 cannot finish it.
 
 There may be 2 situations:
 
 - Two edits, same PR: `packages/carson-templates/source/constants.ts`, and a reworded changeset.
-- One edits, same PR: a reworded changeset.
+- One edit, same PR: a reworded changeset.
 
 Patch and minor bumps need none of this.
 
@@ -45,7 +45,7 @@ Patch and minor bumps need none of this.
 ## Procedure when version is bumped in Carson template files
 
 1. `npx tsx tools/scripts/create-dependencies-changeset.mts` writes an empty changeset, then throws.
-   That throw is the diagnostic, not a failure. It fires whenever at least on Carson template file
+   That throw is the diagnostic, not a failure. It fires whenever at least one Carson template file
    in `@jakubmazanec/carson-templates` was edited.
 2. Find what dependency Renovate bot bumped.
 3. Fix the empty changeset. Add package name and message, using the recipe below. Verify if the
@@ -59,11 +59,11 @@ counts, including a workflow that invokes the tool.
 
 ### Examples
 
-| Roots hit             | Scope phrase                                                                        |
-| --------------------- | ----------------------------------------------------------------------------------- |
-| all                   | `All templates`                                                                     |
-| all under `projects/` | `All project templates`                                                             |
-| otherwise             | E.g.: ``Template `projects/app` ``, ``Templates `projects/library`and`workspace` `` |
+| Roots hit             | Scope phrase                                                                          |
+| --------------------- | ------------------------------------------------------------------------------------- |
+| all                   | `All templates`                                                                       |
+| all under `projects/` | `All project templates`                                                               |
+| otherwise             | E.g.: ``Template `projects/app` ``, ``Templates `projects/library` and `workspace` `` |
 
 `<scope> was|were updated to use <dep> v<major>.` Backtick package names, spell out products
 (Storybook, Vitest, Node.js). Prefix `BREAKING:` only when a generated project needs manual work,
