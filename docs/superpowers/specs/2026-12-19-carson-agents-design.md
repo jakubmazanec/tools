@@ -640,13 +640,15 @@ CI on Renovate's pull request fails on the first point. Jakub checks out the bra
   the old upstream and the new upstream), reads `git log -p` of the template for the intent of
   Jakub's tweaks and resolves each block in the templates (never in the generated copies) keeping
   that intent and upstream's change, and removes leftover mentions;
+- checks every skill that both upstream and Jakub changed for new upstream text that contradicts a
+  tweak, also without a conflict (git compares lines, not meaning);
 - runs `npx carson update workspace` so the generated skills in the workspace match (otherwise the
   clean-tree check after `npm ci` fails);
 - runs only the skills test, `npx vitest run tests/skills.test.ts` in `packages/carson-templates`,
   never the package's `npm test`, which includes the slow smoke tests;
 - commits the templates, `constants.ts`, the changeset and the regenerated files together and
   touches nothing else;
-- reports what upstream changed and lists every resolution for review.
+- reports what upstream changed and lists every resolution and contradiction for review.
 
 Then Jakub pushes and merges. The workflow ignores his push (it runs only on Renovate's pushes).
 Ticking Renovate's rebase box after that resets the branch to a fresh commit and drops the merge.

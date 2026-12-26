@@ -37,20 +37,32 @@ CI does not run it; the skills test fails until the merge is done.
      Use them to learn what each of his edits is for.
    - Resolve each block in the template, never in the generated copy under `.claude/skills` or
      `.opencode/skills`. Keep the intent of Jakub's tweak and apply upstream's change. If upstream
-     deleted the text that a tweak changed, apply the deletion and name the lost tweak in step 8.
+     deleted the text that a tweak changed, apply the deletion and name the lost tweak in step 9.
      Delete the marker lines. In the resolved text, replace any leftover mention of an upstream
      skill name (a prefixed name, a slash command or a `../` path) with the Carson name from
      `SKILL_SOURCES`.
-5. From the repository root, run `npx carson update workspace`, so the generated skills in the
+5. Check that upstream's new text does not contradict Jakub's tweaks, even if there were no
+   conflicts. Git reports a conflict only where both sides changed the same lines. Check every skill
+   that upstream changed (`git status --short` lists the files) and that has a tweak
+   (`git log --oneline -- <skill folder>`):
+   - Write down what each tweak removed, forbids or does differently.
+   - Read upstream's new lines (`git diff HEAD -- <skill folder>` and the new files), then the whole
+     skill. Look for new text that still expects what a tweak removed, or tells the agent to do what
+     a tweak forbids. New text in one skill can also contradict a tweak in another skill.
+   - If the reason for the tweak makes the answer clear, change the new text in the template.
+     Otherwise leave it and ask about it in step 9.
+6. From the repository root, run `npx carson update workspace`, so the generated skills in the
    workspace match the templates. Without this, the clean-tree check after `npm ci` fails.
-6. Run only the skills test:
+7. Run only the skills test:
    `cd packages/carson-templates && npx vitest run tests/skills.test.ts`, then return to the
    repository root. Never run the package's `npm test`; it includes the slow smoke tests. If
    `has merged every skill source` fails, repeat from step 3; do not make it pass by editing the
-   attribution comment. If another test fails, fix the templates and repeat from step 5.
-7. Commit the templates, `constants.ts`, the changeset and all regenerated files together. `npm ci`
+   attribution comment. If another test fails, fix the templates and repeat from step 6.
+8. Commit the templates, `constants.ts`, the changeset and all regenerated files together. `npm ci`
    in step 2 regenerates files too, for example `.prettierignore` when a skill was added. Change
    nothing else.
-8. Tell Jakub what upstream changed and list every resolution for him to review: the template, what
-   each side wanted and what you kept of each. Do not push. Jakub pushes and merges; tell him not to
-   tick Renovate's rebase box afterwards, because that resets the branch and drops the merge.
+9. Tell Jakub what upstream changed and list every resolution for him to review: the template, what
+   each side wanted and what you kept of each. For every skill checked in step 5, name each
+   contradiction and what you did about it, or write that you found none. Do not push. Jakub
+   pushes and merges; tell him not to tick Renovate's rebase box afterwards, because that resets the
+   branch and drops the merge.
