@@ -38,19 +38,26 @@ CI does not run it; the skills test fails until the merge is done.
    - Resolve each block in the template, never in the generated copy under `.claude/skills` or
      `.opencode/skills`. Keep the intent of Jakub's tweak and apply upstream's change. If upstream
      deleted the text that a tweak changed, apply the deletion and name the lost tweak in step 9.
-     Delete the marker lines. In the resolved text, replace any leftover mention of an upstream
-     skill name (a prefixed name, a slash command or a `../` path) with the Carson name from
-     `SKILL_SOURCES`.
-5. Check that upstream's new text does not contradict Jakub's tweaks, even if there were no
-   conflicts. Git reports a conflict only where both sides changed the same lines. Check every skill
-   that upstream changed (`git status --short` lists the files) and that has a tweak
-   (`git log --oneline -- <skill folder>`):
-   - Write down what each tweak removed, forbids or does differently.
-   - Read upstream's new lines (`git diff HEAD -- <skill folder>` and the new files), then the whole
-     skill. Look for new text that still expects what a tweak removed, or tells the agent to do what
-     a tweak forbids. New text in one skill can also contradict a tweak in another skill.
-   - If the reason for the tweak makes the answer clear, change the new text in the template.
-     Otherwise leave it and ask about it in step 9.
+     Delete the marker lines.
+   - Jakub deleted something that upstream changed: a section, or a whole file (its block starts with
+     `<<<<<<< yours (deleted)`). Find his reason in the commit that deleted it and compare
+     upstream's new text with what he deleted (`git show <commit>^:<template>`). Keep it deleted.
+     If upstream's change removes his reason, or another skill now needs the deleted text, recommend
+     in step 9 to bring it back and say why.
+5. Read all of upstream's new text, also where there were no conflicts: `git diff HEAD` for the
+   templates and every new file that `git status --short` lists. Git reports a conflict only where
+   both sides changed the same lines.
+   - Names: the merge command renames a skill only after `superpowers:` or a similar prefix, `/` or
+     `../`. Replace every other mention, such as `writing-plans` or "the brainstorming skill", with
+     the Carson name from `SKILL_SOURCES`. Decide by meaning: ordinary words ("a brainstorming
+     session"), paths such as `docs/superpowers/` and mentions of the upstream project stay. Where
+     "Superpowers" means these skills, use neutral wording.
+   - Contradictions: for every changed skill that has a tweak
+     (`git log --oneline -- <skill folder>`), write down what each tweak removed, forbids or does
+     differently, then read the whole skill. Look for new text that still expects what a tweak
+     removed, or tells the agent to do what a tweak forbids. New text in one skill can also
+     contradict a tweak in another skill. If the reason for the tweak makes the answer clear, change
+     the new text in the template. Otherwise leave it and ask about it in step 9.
 6. From the repository root, run `npx carson update workspace`, so the generated skills in the
    workspace match the templates. Without this, the clean-tree check after `npm ci` fails.
 7. Run only the skills test:
@@ -58,9 +65,10 @@ CI does not run it; the skills test fails until the merge is done.
    repository root. Never run the package's `npm test`; it includes the slow smoke tests. If
    `has merged every skill source` fails, repeat from step 3; do not make it pass by editing the
    attribution comment. If another test fails, fix the templates and repeat from step 6.
-8. Commit the templates, `constants.ts`, the changeset and all regenerated files together. `npm ci`
-   in step 2 regenerates files too, for example `.prettierignore` when a skill was added. Change
-   nothing else.
+8. Correct the changeset if it no longer describes the result, for example if it lists a file as
+   added that stays deleted. Commit the templates, `constants.ts`, the changeset and all
+   regenerated files together. `npm ci` in step 2 regenerates files too, for example
+   `.prettierignore` when a skill was added. Change nothing else.
 9. Tell Jakub what upstream changed and list every resolution for him to review: the template, what
    each side wanted and what you kept of each. For every skill checked in step 5, name each
    contradiction and what you did about it, or write that you found none. Do not push. Jakub

@@ -639,9 +639,12 @@ CI on Renovate's pull request fails on the first point. Jakub checks out the bra
 - when there are conflicts, finds every `<<<<<<< yours` block (with `--diff3` each block shows yours,
   the old upstream and the new upstream), reads `git log -p` of the template for the intent of
   Jakub's tweaks and resolves each block in the templates (never in the generated copies) keeping
-  that intent and upstream's change, and removes leftover mentions;
-- checks every skill that both upstream and Jakub changed for new upstream text that contradicts a
-  tweak, also without a conflict (git compares lines, not meaning);
+  that intent and upstream's change;
+- keeps deleted what Jakub deleted, but recommends bringing it back when upstream's change removes his
+  reason or another skill needs it;
+- reads all new upstream text, also without a conflict (git compares lines, not meaning): replaces
+  mentions of upstream skills that the script does not rename and fixes or reports text that
+  contradicts a tweak;
 - runs `npx carson update workspace` so the generated skills in the workspace match (otherwise the
   clean-tree check after `npm ci` fails);
 - runs only the skills test, `npx vitest run tests/skills.test.ts` in `packages/carson-templates`,
