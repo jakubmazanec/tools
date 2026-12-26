@@ -28,7 +28,8 @@ Tasks 1 to 10 stay as the record of what was built first. Since then: `mergeUpst
 the skill folders instead of `HEAD~1`, runs with an uncommitted `constants.ts`, never removes or
 renames a skill folder and always writes a `minor` changeset; `update-pull-request.yaml` has no merge
 step; `tests/skills.test.ts` fails until the merge has run; `carson-resolve-skill-conflicts` became
-`carson-update-upstream-skills`, which also runs the merge.
+`carson-update-upstream-skills`, which also runs the merge; `renameSkillText` also replaces plain
+names with a hyphen, such as `writing-plans`.
 
 ## Global Constraints
 
@@ -1265,9 +1266,9 @@ skill and the change; one commit whose message states the reason (`carson-update
 reads it from `git log -p`); push and pull request after asking Jakub; CI must pass.
 
 - [ ] **Tweak 1, plain-word names:** find them with
-  `git grep -nE "\b(brainstorming|writing-plans|subagent-driven-development|executing-plans|finishing-a-development-branch|using-git-worktrees|requesting-code-review|test-driven-development|systematic-debugging|verification-before-completion|writing-skills|using-superpowers|ponytail|ponytail-review|ponytail-audit|replan|recheck)\b|Superpowers" -- packages/carson-templates/templates/workspace/skills`.
-  Replace mentions of skills by their `carson-*` names and the "Superpowers" brand by neutral
-  wording; keep ordinary words, `docs/superpowers/`, `.superpowers/` and `docs/replan/`.
+  `git grep -niE "\b(brainstorming|ponytail|replan|recheck|superpowers)\b" -- packages/carson-templates/templates/workspace/skills`
+  (the script already replaced the names with a hyphen; check those too). Replace mentions of skills
+  by their `carson-*` names and the "Superpowers" brand by neutral wording; keep ordinary words, `docs/superpowers/`, `.superpowers/` and `docs/replan/`.
 - [ ] **Tweak 2, ponytail levels:** in `carson-smallest-change`, remove the Levels section, the
   `/carson-smallest-change lite|full|ultra` text, "Levels: ..." in `description`, the
   `argument-hint` front matter and "stop ponytail"/"normal mode".

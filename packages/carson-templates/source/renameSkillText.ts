@@ -44,6 +44,13 @@ export function renameSkillText(text: string, upstream: string, sources: SkillSo
         String.raw`(?<![\w-])${_.escapeRegExp(key.slice(key.indexOf('/') + 1))}:${skill}(?![\w-])`,
       (name) => name,
     );
+    // a name without a hyphen can be an ordinary word ("a brainstorming session")
+    result = replaceSkills(
+      result,
+      Object.entries(keySkills).filter(([skill]) => skill.includes('-')),
+      (skill) => String.raw`(?<![\w./-])${skill}(?![\w-])`,
+      (name) => name,
+    );
   }
 
   result = replaceSkills(

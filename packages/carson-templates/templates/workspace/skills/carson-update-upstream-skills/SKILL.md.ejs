@@ -47,11 +47,13 @@ CI does not run it; the skills test fails until the merge is done.
 5. Read all of upstream's new text, also where there were no conflicts: `git diff HEAD` for the
    templates and every new file that `git status --short` lists. Git reports a conflict only where
    both sides changed the same lines.
-   - Names: the merge command renames a skill only after `superpowers:` or a similar prefix, `/` or
-     `../`. Replace every other mention, such as `writing-plans` or "the brainstorming skill", with
-     the Carson name from `SKILL_SOURCES`. Decide by meaning: ordinary words ("a brainstorming
-     session"), paths such as `docs/superpowers/` and mentions of the upstream project stay. Where
-     "Superpowers" means these skills, use neutral wording.
+   - Names: the merge command replaces upstream skill names that have a hyphen (`writing-plans`) or
+     follow `superpowers:`, `/` or `../`. Check that every new sentence with a Carson name is
+     still right. If a replacement is wrong, reword the sentence; the skills test fails on the old
+     name. Then replace what the command leaves, such as "the brainstorming skill", with the Carson
+     name from `SKILL_SOURCES`. Decide by meaning: ordinary words ("a brainstorming session"), paths
+     such as `docs/superpowers/` and mentions of the upstream project stay. Where "Superpowers"
+     means these skills, use neutral wording.
    - Contradictions: for every changed skill that has a tweak
      (`git log --oneline -- <skill folder>`), write down what each tweak removed, forbids or does
      differently, then read the whole skill. Look for new text that still expects what a tweak

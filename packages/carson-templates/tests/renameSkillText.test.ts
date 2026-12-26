@@ -32,6 +32,11 @@ const ROWS = [
     '[x](../carson-use-skills/references/gemini-tools.md), ../carson-implement, ../re-review-prompt.md',
   ],
   ['obra/superpowers', 'see using-superpowers/SKILL.md', 'see carson-use-skills/session-start.md'],
+  [
+    'obra/superpowers',
+    'Use the writing-plans skill, then `ponytail-review`. A brainstorming session, docs/writing-plans/, my-writing-plans and writing-plans-extra stay.',
+    'Use the carson-plan skill, then `carson-quality-review`. A brainstorming session, docs/writing-plans/, my-writing-plans and writing-plans-extra stay.',
+  ],
   ['obra/superpowers', 'a\r\nb\r\n', 'a\nb\n'],
 ] as const;
 

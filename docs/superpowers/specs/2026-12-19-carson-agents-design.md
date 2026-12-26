@@ -476,6 +476,8 @@ Rename transform, applied identically to the old and the new upstream version:
 - folder `<upstream>` -> `<name>`;
 - front matter `name: <upstream>` -> `name: <name>`;
 - mentions `superpowers:<x>` and `ponytail:<x>` -> the mapped name;
+- plain mentions of a name with a hyphen (`writing-plans`) -> the mapped name, only where not part of
+  a path or a longer name;
 - self-references `/replan`, `/recheck`, `/ponytail-review` and `/ponytail-audit` -> the mapped
   name with `/`, only where not preceded by a word character, `.`, `/` or `-` (e.g.
   `(?<![\w./-])\/(replan|recheck)\b`), so the path `docs/replan` (10 times in the two replan
@@ -487,8 +489,9 @@ Rename transform, applied identically to the old and the new upstream version:
 - CRLF -> LF;
 - the template header from 5.4 added on top.
 
-Plain-word mentions (about 30, e.g. "stop ponytail" in the ponytail rules, flowchart nodes in
-`carson-implement`) and about 6 "Superpowers" brand mentions are left to tweak pull requests.
+The transform leaves names without a hyphen, because they can be ordinary words ("a brainstorming
+session", "stop ponytail"), and the "Superpowers" brand. A tweak pull request replaces them in the
+first import; later `carson-update-upstream-skills` replaces them and checks what the script replaced.
 
 Merge script: `tools/scripts/merge-upstream-skills.mts`, generated from
 `templates/workspace/.github/tools/merge-upstream-skills.ts.ejs` only where carson-templates is in
@@ -552,8 +555,8 @@ and `git log -p` on a template then shows each tweak with its reason, which
 
 Tweaks planned for iteration 1, each in its own pull request after the first import (my calls):
 
-- Replace plain-word upstream skill names left by the transform (about 30, e.g. "invoke the
-  brainstorming skill" in the session-start text) and the "Superpowers" brand mentions with the
+- Replace plain-word upstream skill names left by the transform (e.g. "invoke the brainstorming
+  skill" in the session-start text) and the "Superpowers" brand mentions with the
   new names.
 - Remove ponytail's level switching (dropped by D39): the Levels section and
   `/ponytail lite|full|ultra` in the body, "Levels: ..." in the `description` and the
@@ -642,8 +645,8 @@ CI on Renovate's pull request fails on the first point. Jakub checks out the bra
   that intent and upstream's change;
 - keeps deleted what Jakub deleted, but recommends bringing it back when upstream's change removes his
   reason or another skill needs it;
-- reads all new upstream text, also without a conflict (git compares lines, not meaning): replaces
-  mentions of upstream skills that the script does not rename and fixes or reports text that
+- reads all new upstream text, also without a conflict (git compares lines, not meaning): checks
+  the names the script replaced, replaces the mentions it leaves and fixes or reports text that
   contradicts a tweak;
 - runs `npx carson update workspace` so the generated skills in the workspace match (otherwise the
   clean-tree check after `npm ci` fails);
