@@ -23,7 +23,10 @@ CI does not run it; the skills test fails until the merge is done.
 3. Run `npx tsx tools/scripts/merge-upstream-skills.mts`. It prints the path of the changeset it
    wrote and a `Conflict:` line for each template with conflicts. If it fails because an upstream
    skill is missing, upstream renamed or removed that skill: stop and ask Jakub. If it refuses to
-   run because an earlier run left uncommitted templates, continue with step 4.
+   run because an earlier run left uncommitted templates, continue with step 4. To start over,
+   restore the templates and the old commit in the attribution comment in `constants.ts` together.
+   The command reads the last merged commit from that comment, so with only the templates restored
+   it skips the merge and the upstream change is lost without an error.
 4. Only if there are conflicts, resolve them:
    - Find every conflict block:
      `git grep --untracked -n "^<<<<<<< yours" -- packages/carson-templates/templates/workspace/skills`.
@@ -40,10 +43,12 @@ CI does not run it; the skills test fails until the merge is done.
    workspace match the templates. Without this, the clean-tree check after `npm ci` fails.
 6. Run only the skills test:
    `cd packages/carson-templates && npx vitest run tests/skills.test.ts`, then return to the
-   repository root. Never run the package's `npm test`; it includes the slow smoke tests. If the
-   test fails, fix the templates and repeat from step 5.
-7. Commit the templates, `constants.ts`, the changeset and the files regenerated in step 5 together.
-   Change nothing else.
+   repository root. Never run the package's `npm test`; it includes the slow smoke tests. If
+   `has merged every skill source` fails, repeat from step 3; do not make it pass by editing the
+   attribution comment. If another test fails, fix the templates and repeat from step 5.
+7. Commit the templates, `constants.ts`, the changeset and all regenerated files together. `npm ci`
+   in step 2 regenerates files too, for example `.prettierignore` when a skill was added. Change
+   nothing else.
 8. Tell Jakub what upstream changed and list every resolution for him to review: the template, what
    each side wanted and what you kept of each. Do not push. Jakub pushes and merges; tell him not to
    tick Renovate's rebase box afterwards, because that resets the branch and drops the merge.

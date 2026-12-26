@@ -49,8 +49,9 @@ describe('skill templates', () => {
     // only the merge updates the commit in the attribution comment
     expect(
       SOURCES.filter(
-        ([upstream, {commit}]) =>
-          !constants.includes(`https://github.com/${upstream}/tree/${commit}`),
+        ([upstream, {commit, skills}]) =>
+          !constants.includes(`https://github.com/${upstream}/tree/${commit}`) ||
+          Object.values(skills).some((name) => !TEMPLATES.some(({folder}) => folder === name)),
       ).map(([upstream]) => upstream),
     ).toEqual([]);
   });
@@ -83,7 +84,7 @@ describe('skill templates', () => {
   test('keeps docs/replan in the replan skills', () => {
     for (let name of Object.values(SKILL_SOURCES['kojott/claude-replan']?.skills ?? {})) {
       expect(TEMPLATES.find(({file}) => file === `${name}/SKILL.md.ejs`)?.body).toContain(
-        'docs/replan/',
+        'docs/replan',
       );
     }
   });

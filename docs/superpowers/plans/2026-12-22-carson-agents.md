@@ -1097,8 +1097,8 @@ Do not merge before Task 11 is done.
 
 ### Task 11: Rehearsal and simulated Renovate update (branches never merged)
 
-First copy the untracked root `CLAUDE.md` and `.claude/` outside the repository: Step 2 overwrites
-the first and Step 3 commits both to a scratch branch.
+First move the untracked root `CLAUDE.md` and `.claude/` outside the repository, otherwise Step 2
+overwrites the first and Step 3 commits both to a scratch branch. Step 4 moves them back.
 
 - [ ] **Step 1: Dry run of the real import**
 
@@ -1149,9 +1149,9 @@ changeset, `git status --porcelain` is empty,
 - [ ] **Step 4: Wrap up**
 
 Bugs found here are fixed on `agents-support` with a test and pushed; then the affected step runs
-again. Afterwards switch back to `agents-support`, restore the copied `CLAUDE.md` and `.claude/`, ask
-Jakub before deleting `agents-rehearsal` and `agents-simulation`, and tell him pull request 1 is
-ready to merge.
+again. Afterwards switch back to `agents-support`, move `CLAUDE.md` and `.claude/` back, ask Jakub
+before deleting `agents-rehearsal` and `agents-simulation`, and tell him pull request 1 is ready to
+merge.
 
 ---
 

@@ -478,7 +478,7 @@ Rename transform, applied identically to the old and the new upstream version:
 - mentions `superpowers:<x>` and `ponytail:<x>` -> the mapped name;
 - self-references `/replan`, `/recheck`, `/ponytail-review` and `/ponytail-audit` -> the mapped
   name with `/`, only where not preceded by a word character, `.`, `/` or `-` (e.g.
-  `(?<![\w./-])\/(replan|recheck)\b`), so the path `docs/replan/` (10 times in the two replan
+  `(?<![\w./-])\/(replan|recheck)\b`), so the path `docs/replan` (10 times in the two replan
   skills) stays unchanged;
 - relative paths `../<x>/` and `../<x>` at a word boundary -> `../<mapped>`;
 - `using-superpowers/SKILL.md` -> `carson-use-skills/session-start.md`;
@@ -616,8 +616,8 @@ and can be requested from there immediately; Jakub can also bump the version by 
 Skills test: a vitest test in carson-templates (`tests/skills.test.ts`, fast, no npm install) fails
 on:
 
-- a `SKILL_SOURCES` entry whose `commit` differs from the one in its attribution comment: Renovate
-  bumped it and the merge has not run yet;
+- a `SKILL_SOURCES` entry that has not been merged yet: its `commit` differs from the one in its
+  attribution comment (Renovate bumped it) or a mapped skill has no template folder (it was added);
 - `<<<<<<< yours` in `templates/workspace/skills/`;
 - any remaining `superpowers:<x>` or `ponytail:<x>` mention (the regex requires a skill name after
   the colon, because the review and audit skills mention a bare `` `ponytail:` `` comment prefix;
