@@ -36,9 +36,11 @@ CI does not run it; the skills test fails until the merge is done.
      bring upstream text; the other commits are Jakub's tweaks, and their messages give the reason.
      Use them to learn what each of his edits is for.
    - Resolve each block in the template, never in the generated copy under `.claude/skills` or
-     `.opencode/skills`. Keep the intent of Jakub's tweak and apply upstream's change. Delete the
-     marker lines. Replace any leftover mention of an upstream skill name (a prefixed name, a slash
-     command or a `../` path) with the Carson name from `SKILL_SOURCES`.
+     `.opencode/skills`. Keep the intent of Jakub's tweak and apply upstream's change. If upstream
+     deleted the text that a tweak changed, apply the deletion and name the lost tweak in step 8.
+     Delete the marker lines. In the resolved text, replace any leftover mention of an upstream
+     skill name (a prefixed name, a slash command or a `../` path) with the Carson name from
+     `SKILL_SOURCES`.
 5. From the repository root, run `npx carson update workspace`, so the generated skills in the
    workspace match the templates. Without this, the clean-tree check after `npm ci` fails.
 6. Run only the skills test:
