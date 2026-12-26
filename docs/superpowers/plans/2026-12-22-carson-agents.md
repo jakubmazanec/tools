@@ -23,6 +23,13 @@ manager, Claude Code hooks, OpenCode 2 plugin API.
 `docs/superpowers/specs/2026-12-14-carson-agents-notes.md`). Section numbers below (5.3, 5.6, ...)
 refer to the spec.
 
+**Changed on 2026-12-26 (decision 64 in the notes):** upstream skills are merged by hand, not in CI.
+Tasks 1 to 10 stay as the record of what was built first. Since then: `mergeUpstreamSkills` looks at
+the skill folders instead of `HEAD~1`, runs with an uncommitted `constants.ts`, never removes or
+renames a skill folder and always writes a `minor` changeset; `update-pull-request.yaml` has no merge
+step; `tests/skills.test.ts` fails until the merge has run; `carson-resolve-skill-conflicts` became
+`carson-update-upstream-skills`, which also runs the merge.
+
 ## Global Constraints
 
 - The setting is `workspace.config.agent`, exactly `"claude-code"` or `"opencode"`. Missing: nothing
@@ -1088,7 +1095,10 @@ Do not merge before Task 11 is done.
 
 ---
 
-### Task 11: Rehearsal and workflow simulation (branches never merged)
+### Task 11: Rehearsal and simulated Renovate update (branches never merged)
+
+First copy the untracked root `CLAUDE.md` and `.claude/` outside the repository: Step 2 overwrites
+the first and Step 3 commits both to a scratch branch.
 
 - [ ] **Step 1: Dry run of the real import**
 
@@ -1096,49 +1106,52 @@ Run: `git switch -c agents-rehearsal agents-support`, `npx turbo run build --no-
 Check the pinned commits:
 `git ls-remote https://github.com/obra/superpowers "refs/tags/v7.1.0*"` and
 `git ls-remote https://github.com/DietrichGebert/ponytail "refs/tags/v5.4.0*"` (for an annotated
-tag the `^{}` line is the commit); they must match 5.6. Commit the three `SKILL_SOURCES` entries
-from 5.6, then run `npx tsx tools/scripts/merge-upstream-skills.mts` and
+tag the `^{}` line is the commit); they must match 5.6. Add the three `SKILL_SOURCES` entries from
+5.6, then run `npx tsx tools/scripts/merge-upstream-skills.mts` and
 `npx vitest run tests/skills.test.ts` (in `packages/carson-templates`).
-Expected: no conflicts, 17 fetched skill folders, skills test PASS. A failure is fixed on
-`agents-support` (with a test), pushed, and this step repeated from a fresh
-`git switch -C agents-rehearsal agents-support`.
+Expected: no conflicts, 17 fetched skill folders, skills test PASS. Commit the result, so that the
+next `git switch` starts clean. A failure is fixed on `agents-support` (with a test), pushed, and
+this step repeated from a fresh `git switch -C agents-rehearsal agents-support`.
 
-- [ ] **Step 2: Rehearse a conflicting update (single commits; the script reads `HEAD~1`)**
+- [ ] **Step 2: Rehearse a conflicting update**
 
 Start again with `git switch -C agents-rehearsal agents-support`, then:
 
 1. R1: `SKILL_SOURCES` with only `obra/superpowers` at `v7.0.2` (its commit from `git ls-remote`,
-   the 12 skills, the comment with that commit). Commit.
-2. R2: run the script, commit its output.
-3. R3: `"agent": "claude-code"` in `.carson/workspace.json`, README markers, `npm run prepare`,
-   commit (the generated skills, including `carson-resolve-skill-conflicts`, now exist).
-4. R4: find a template line that v7.1.0 changes
+   the 12 skills, the comment with that commit). Run the script, commit both.
+2. R2: `"agent": "claude-code"` in `.carson/workspace.json`, README markers, `npm run prepare`,
+   commit (the generated skills, including `carson-update-upstream-skills`, now exist).
+3. R3: find a template line that v7.1.0 changes
    (`git clone --filter=blob:none https://github.com/obra/superpowers <scratchpad>/superpowers`,
    then `git -C <scratchpad>/superpowers diff v7.0.2 v7.1.0 -- skills/`), change that line in its
    template plus one unrelated line in another template, `npm run prepare`, commit.
-5. R5: change only `version` and `commit` to v7.1.0. Commit.
-6. Run the script. Expected: exactly one conflict; the unrelated tweak kept.
-7. `npx vitest run tests/skills.test.ts`. Expected: FAIL on the conflict marker.
-8. Follow `.claude/skills/carson-resolve-skill-conflicts/SKILL.md` as written. Expected: skills
-   test PASS; after its commit, `npm ci` leaves `git status --porcelain` empty.
+4. R4: change only `version` and `commit` to v7.1.0. Commit.
+5. `npx vitest run tests/skills.test.ts`. Expected: FAIL in `has merged every skill source`, naming
+   `obra/superpowers`.
+6. Follow `.claude/skills/carson-update-upstream-skills/SKILL.md` as written, with one extra run of
+   the skills test before its step 4. Expected: exactly one conflict, the unrelated tweak kept, the
+   extra run FAILS on the conflict marker, the run in its step 6 passes; after its commit, `npm ci`
+   leaves `git status --porcelain` empty.
 
-- [ ] **Step 3: Simulate the update workflow**
+- [ ] **Step 3: Simulate a Renovate update**
 
-`git switch -c agents-simulation <R3 commit>`; commit the v7.1.0 bump alone; then run the
+`git switch -c agents-simulation <R2 commit>`; commit the v7.1.0 bump alone; then run the
 workflow's commands in order: `npm ci`,
-`npx tsx tools/scripts/create-dependencies-changeset.mts`,
-`npx tsx tools/scripts/merge-upstream-skills.mts`, `npm install`,
-`git add . --all`, `git commit -m "Update"`. Then `npm ci` and `git status --porcelain`.
-Expected: no step fails, `.changeset/` holds an empty dependencies changeset and the
-skills-update changeset, `git status --porcelain` is empty,
+`npx tsx tools/scripts/create-dependencies-changeset.mts`, `npm install`,
+`git add . --all`, `git commit -m "Update"`. Expected: no step fails, `.changeset/` holds an empty
+dependencies changeset, the skills test FAILS in `has merged every skill source`.
+Then follow `.claude/skills/carson-update-upstream-skills/SKILL.md` as written, `npm ci` and
+`git status --porcelain`. Expected: no conflicts, `.changeset/` also holds the skills-update
+changeset, `git status --porcelain` is empty,
 `npx turbo run test --no-daemon --filter="!@jakubmazanec/carson-templates"` and
 `npx vitest run --exclude "**/smoke-tests.test.ts"` (in `packages/carson-templates`) pass.
 
 - [ ] **Step 4: Wrap up**
 
 Bugs found here are fixed on `agents-support` with a test and pushed; then the affected step runs
-again. Afterwards switch back to `agents-support`, ask Jakub before deleting `agents-rehearsal` and
-`agents-simulation`, and tell him pull request 1 is ready to merge.
+again. Afterwards switch back to `agents-support`, restore the copied `CLAUDE.md` and `.claude/`, ask
+Jakub before deleting `agents-rehearsal` and `agents-simulation`, and tell him pull request 1 is
+ready to merge.
 
 ---
 
@@ -1149,18 +1162,13 @@ again. Afterwards switch back to `agents-support`, ask Jakub before deleting `ag
 After pull request 1 is merged: `git fetch origin`,
 `git switch -c agents-import origin/development`, `npm ci`, `npx turbo run build --no-daemon`.
 
-- [ ] **Step 2: Commit A1, the skill sources**
+- [ ] **Step 2: The skill sources**
 
 Replace `export const SKILL_SOURCES: SkillSources = {};` with the 5.6 literal (comments included,
 keeping `: SkillSources`). Run (in `packages/carson-templates`):
 `npx vitest run tests/parseSkillSources.test.ts tests/skillUpdates.test.ts`. Expected: PASS.
 
-```bash
-git add packages/carson-templates/source/constants.ts
-git commit -m "Add upstream skill sources"
-```
-
-- [ ] **Step 3: Commit A2, the import**
+- [ ] **Step 3: Commit A, the import**
 
 Run: `npx tsx tools/scripts/merge-upstream-skills.mts`, then `npx vitest run tests/skills.test.ts`.
 Expected: no conflicts, a `minor` `.changeset/skills-update-<hash>.md` naming the three upstreams,
@@ -1253,8 +1261,8 @@ Each tweak: `git switch -c skills-tweak-<topic> origin/development`, `npm ci`,
 `npx turbo run build --no-daemon`; edit only templates under
 `packages/carson-templates/templates/workspace/skills/`; `npm run prepare`;
 `npx vitest run tests/skills.test.ts` (PASS); a `patch` changeset for carson-templates naming the
-skill and the change; one commit whose message states the reason (the conflict skill reads it from
-`git log -p`); push and pull request after asking Jakub; CI must pass.
+skill and the change; one commit whose message states the reason (`carson-update-upstream-skills`
+reads it from `git log -p`); push and pull request after asking Jakub; CI must pass.
 
 - [ ] **Tweak 1, plain-word names:** find them with
   `git grep -nE "\b(brainstorming|writing-plans|subagent-driven-development|executing-plans|finishing-a-development-branch|using-git-worktrees|requesting-code-review|test-driven-development|systematic-debugging|verification-before-completion|writing-skills|using-superpowers|ponytail|ponytail-review|ponytail-audit|replan|recheck)\b|Superpowers" -- packages/carson-templates/templates/workspace/skills`.

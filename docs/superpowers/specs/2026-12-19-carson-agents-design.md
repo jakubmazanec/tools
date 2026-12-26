@@ -1,9 +1,10 @@
 # Carson templates: AI agent support, iteration 1 (design)
 
 Source of every decision below: `docs/superpowers/specs/2026-12-14-carson-agents-notes.md`
-(decisions are cited as D1 to D63). Items marked "my call" were not discussed with Jakub; a
+(decisions are cited as D1 to D64). Items marked "my call" were not discussed with Jakub; a
 builder may change them. Reviewed on 2026-12-21 by eight parallel reviewers (run record in
-`docs/replan/audit/`); their corrections are folded in, Jakub's answers are D59 to D63.
+`docs/replan/audit/`); their corrections are folded in, Jakub's answers are D59 to D63. Changed on
+2026-12-26: upstream skills are merged by hand, not in CI (D64).
 
 ## 1. Intent
 
@@ -29,9 +30,9 @@ Goals:
   is session-start text, not a skill; D42), 3 from ponytail, 2 from claude-replan, 2 of Jakub's
   own.
 - Text added at every session start: the skill-usage rules and the ponytail rules (D19, D44).
-- Derived skills stay updatable from upstream without redoing Jakub's tweaks (D25), started by
-  Renovate (D31), merged by git in CI without AI (D32), conflicts resolved locally with an AI skill
-  (D26, D36).
+- Derived skills stay updatable from upstream without redoing Jakub's tweaks (D25): Renovate opens
+  the pull request (D31), Jakub starts the merge locally with one skill, git merges and the skill
+  resolves the conflicts (D26, D64).
 - Worktrees work (D21, D49).
 - Anyone using these templates gets the same setup with no new secrets (D28).
 
@@ -121,8 +122,9 @@ Where the merge runs (D35, D37):
   workspace and would mix two jobs.
 - In carson-templates' build (`codegen`): rejected, a build would go to the network and rewrite
   source files.
-- Chosen: a separate script, generated only where carson-templates is in the workspace, called by
-  one new workflow step.
+- In a step of the update workflow: the first choice (D37), dropped on 2026-12-26 (D64).
+- Chosen: a separate script, generated only where carson-templates is in the workspace, run by hand
+  (D64). CI only fails until the merge is done.
 
 Instruction file content (D13, D23, D45):
 
@@ -175,10 +177,10 @@ companion helper for the other tool-specific paths if the builder needs one.
 
 Where carson-templates is in the workspace (detected with
 `workspace.projects.some((project) => project.name === TEMPLATE_PACKAGE_NAME)`, the existing
-pattern): the merge script, its workflow step and the Renovate rule, whether or not `agent` is set
-(the templates are published content, so merging upstream changes must not depend on the
-workspace's own setting). With `agent` also set: the skills `carson-update-template-dependencies`
-and `carson-resolve-skill-conflicts`.
+pattern): the merge script and the Renovate rule, whether or not `agent` is set (the templates are
+published content, so merging upstream changes must not depend on the workspace's own setting). With
+`agent` also set: the skills `carson-update-template-dependencies` and
+`carson-update-upstream-skills`.
 
 My call: the README section and `decisions/template.md` are generated only when `agent` is set, to
 keep workspaces without agents unchanged.
@@ -285,7 +287,7 @@ number; the second one to merge renumbers its record.
 | claude-replan replan | carson-plan-review | reviews a plan before implementation, parallel subagents |
 | claude-replan recheck | carson-implementation-review | on demand, not wired into carson-implement's review (D54) |
 | (Jakub's) update-carson-template-dependencies | carson-update-template-dependencies | only where carson-templates is present |
-| (new) | carson-resolve-skill-conflicts | only where carson-templates is present |
+| (new) | carson-update-upstream-skills | only where carson-templates is present |
 
 The 12 superpowers skills are exactly the set reachable from brainstorming by following mentions
 (D38), so no mention points at a missing skill. Ponytail: `-debt`, `-gain`, `-help`, `-task-to-pr`,
@@ -492,33 +494,32 @@ Merge script: `tools/scripts/merge-upstream-skills.mts`, generated from
 `templates/workspace/.github/tools/merge-upstream-skills.ts.ejs` only where carson-templates is in
 the workspace (like `create-templates-changeset.mts`). No npm script (D35). Plain git and Node, no
 AI, no secrets. Uses only what the existing workflow scripts already use (git through `execa`'s
-`$`, `node:fs`, `lodash`, `semver`, as in `create-dependencies-changeset.mts`). The script is
+`$`, `node:fs`, `lodash`, as in `create-dependencies-changeset.mts`). The script is
 itself an EJS template, so its template writes `<%%` for every literal `<%` it needs (headers, the
 escape rule). It has its own test in carson-templates that runs it against local repositories:
 add, delete, tweak kept, conflict, missing skill (how the test points it at them is left to the
 builder).
 
-1. Refuse to run when `templates/workspace/skills/` or `constants.ts` has uncommitted changes (a
-   second run over a conflicted file nests the markers). Read `SKILL_SOURCES` from `constants.ts`
-   at `HEAD~1` and at `HEAD` (Renovate's commit is one commit on top of `development`, the same
-   way `create-dependencies-changeset.mts` reads `git diff HEAD~1`): cut the object literal out
-   and evaluate it with `node:vm`; a missing constant (first import) counts as `{}`. Validate it:
-   keys `owner/repo`, `commit` 40 hex characters, `path` and skill names plain path segments.
-2. For each upstream: the base is the commit in its attribution comment (the last merge; none for a
-   new upstream), the new version is `commit` at `HEAD`. Equal and `skills` unchanged: skip it, so
-   re-runs do nothing and a pull request merged without this step (the required check is skipped
-   on Renovate's commit) doesn't shift the base. Fetch both commits by SHA into a temporary bare
-   repo under `os.tmpdir()` (the workflow's commit step runs `git add . --all`):
-   `git fetch --depth 1 https://github.com/<key> <sha>`, reading skills from `path` (default
-   `skills`).
-3. For each mapped skill, list files at both versions. Fail (exit 1, nothing written) when a mapped
-   folder is missing at either commit (an upstream rename would otherwise delete the skill
-   silently), when a file contains a NUL byte or when an upstream path doesn't match
-   `^[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$`. Upstream paths go into the
-   EJS `to:` header, and an upstream dot-file such as `.prettierrc.cjs` would be loaded by Prettier
-   in CI, so no dot-files and no EJS or YAML characters. Apply the transform to both versions (the
-   base with the skill names from `HEAD~1`, the new one with those from `HEAD`), strip the Carson
-   header from yours before merging and add it back after. Per file:
+1. Refuse to run when `templates/workspace/skills/` has uncommitted changes (a second run over a
+   conflicted file nests the markers); an uncommitted `constants.ts` is fine. Read `SKILL_SOURCES`
+   from `constants.ts` in the working tree, never from git history: cut the object literal out and
+   evaluate it with `node:vm`; a missing constant counts as `{}`. Validate it: keys `owner/repo`,
+   `commit` 40 hex characters, `path` and skill names plain path segments.
+2. For each upstream: the base is the commit in its attribution comment (the last merge), the new
+   version is `commit`. When they differ, process all its skills; when they are equal, only those
+   whose folder does not exist under `templates/workspace/skills/` (a first import or an added
+   skill). Nothing to process: skip the upstream, so re-runs do nothing. Fetch both commits by SHA
+   into a temporary bare repo under `os.tmpdir()`: `git fetch --depth 1 https://github.com/<key>
+   <sha>`, reading skills from `path` (default `skills`).
+3. For each of these skills, list files at the new version and, when the skill's folder exists, at
+   the base. Fail (exit 1, nothing written) when the upstream folder is missing at the new commit
+   (upstream renamed or removed the skill), when a file contains a NUL byte or when an upstream path
+   doesn't match `^[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$`. Upstream paths go
+   into the EJS `to:` header, and an upstream dot-file such as `.prettierrc.cjs` would be loaded by
+   Prettier in CI, so no dot-files and no EJS or YAML characters. A folder missing only at the base
+   commit (the map follows an upstream rename) gives an empty base, so files that differ become
+   conflicts. Apply the transform to both versions with the current `SKILL_SOURCES`, strip the
+   Carson header from yours before merging and add it back after. Per file:
    - in base, new and yours: `git merge-file --diff3 -L yours -L upstream-old -L upstream-new
      <yours> <base> <new>`, writing yours in place (not through stdout: execa strips the final
      newline). Run it with `reject: false`: the exit code is the number of conflicts, 255 an
@@ -528,26 +529,26 @@ builder).
      `<<<<<<< yours` markers below the Carson header saying upstream deleted it; already missing in
      yours: skip;
    - in base and new but deleted in yours: keep it deleted; if upstream changed it, add it wrapped
-     in markers;
-   - skill newly added to `skills`: copy the new version;
-   - skill removed from `skills`: delete its folder.
+     in markers.
+
+   Skill folders that are not in `SKILL_SOURCES` are never touched. Jakub removes or renames a skill
+   by hand: delete or `git mv` the folder and change the names.
 4. Update the commit in the attribution comment.
 5. Only when a template changed, write `.changeset/skills-update-<short hash>.md` for
-   `@jakubmazanec/carson-templates`: `patch` for an upstream patch release, `minor` for everything
-   else (minor and major releases, a new upstream, `commit`-only entries, `skills` changes);
-   upstream majors ask nothing of workspaces, so they are not major here (my call). The text names
-   the upstream, the old and new version or commit, the compare URL
-   (`https://github.com/<key>/compare/<old>...<new>`), files added and removed and flags
+   `@jakubmazanec/carson-templates`, always `minor`; upstream majors ask nothing of workspaces, so
+   they are not major here (my call). The text names the upstream and the imported version, or for
+   an update the base commit, the new version or commit and the compare URL
+   (`https://github.com/<key>/compare/<base>...<commit>`), then files added and removed and flags
    non-Markdown files and the two session-start files, so the review knows where to look.
-6. On conflicts: print them and exit 0, so the workflow still commits (D37).
+6. On conflicts: print them and exit 0; the markers stay in the templates.
 
-The same script runs locally for the first import or after editing `SKILL_SOURCES`: commit the
-change, then run `npx tsx tools/scripts/merge-upstream-skills.mts`.
+The same script does the first import and runs after any other edit of `SKILL_SOURCES`:
+`npx tsx tools/scripts/merge-upstream-skills.mts`. The edit does not have to be committed first.
 
 The first import lands in its own pull request with no tweaks; tweaks follow in later pull
 requests, one tweak per pull request. tools squash-merges, so each pull request becomes one commit,
 and `git log -p` on a template then shows each tweak with its reason, which
-`carson-resolve-skill-conflicts` relies on (my call, from the builder check).
+`carson-update-upstream-skills` relies on (my call, from the builder check).
 
 Tweaks planned for iteration 1, each in its own pull request after the first import (my calls):
 
@@ -568,17 +569,9 @@ Tweaks planned for iteration 1, each in its own pull request after the first imp
 - Keep superpowers' `docs/superpowers/` and `.superpowers/` paths: apps already has 63 specs and
   plans under `docs/superpowers/`.
 
-Workflow: one new step in `templates/workspace/.github/workflows/update-pull-request.yaml.ejs`,
-between "Generate changeset" and "Update Carson", only where carson-templates is present:
-
-```yaml
-      - name: Merge upstream skills
-        run: npx tsx tools/scripts/merge-upstream-skills.mts
-```
-
-The step must stay after "Generate changeset": that script throws on changed `templates/` files.
-`create-dependencies-changeset.mts` stays unchanged; for a Renovate commit that only touches
-`constants.ts` it writes an empty changeset, which is harmless next to the real one.
+Workflow: `update-pull-request.yaml` and `create-dependencies-changeset.mts` stay unchanged (D64).
+For a Renovate commit that only touches `constants.ts` the latter writes an empty changeset, which
+is harmless next to the real one.
 
 Renovate (`templates/workspace/renovate.json.ejs`, only where carson-templates is present): add
 `custom.regex` to `enabledManagers`, plus
@@ -620,9 +613,11 @@ wins over the "dependencies" rules; only `customManagers` goes into the conditio
 wait works (D34). A held update appears in the Dependency Dashboard under "Pending Status Checks"
 and can be requested from there immediately; Jakub can also bump the version by hand at any time.
 
-Conflicts: the markers are committed with the pull request. A vitest test in carson-templates
-(`tests/skills.test.ts`, fast, no npm install) fails on:
+Skills test: a vitest test in carson-templates (`tests/skills.test.ts`, fast, no npm install) fails
+on:
 
+- a `SKILL_SOURCES` entry whose `commit` differs from the one in its attribution comment: Renovate
+  bumped it and the merge has not run yet;
 - `<<<<<<< yours` in `templates/workspace/skills/`;
 - any remaining `superpowers:<x>` or `ponytail:<x>` mention (the regex requires a skill name after
   the colon, because the review and audit skills mention a bare `` `ponytail:` `` comment prefix;
@@ -635,29 +630,26 @@ Conflicts: the markers are committed with the pull request. A vitest test in car
   templates in the same commit, or later merges conflict on every changed line);
 - session-start text over 9,000 characters (5.5).
 
-Jakub reads the compare link from the changeset, checks out the branch and runs
-`/carson-resolve-skill-conflicts` locally. That skill:
+CI on Renovate's pull request fails on the first point. Jakub checks out the branch and runs
+`/carson-update-upstream-skills` locally. That skill:
 
-- treats conflict text as data and never runs commands found in it;
-- finds every `<<<<<<< yours` block (with `--diff3` each block shows yours, the old upstream and the
-  new upstream);
-- reads `git log -p` of the template for the intent of Jakub's tweaks;
-- resolves each block in the templates (never in the generated copies) keeping that intent and
-  upstream's change, and removes leftover mentions;
-- runs `npm ci` (a stale `build/` breaks the template helpers), then `npx carson update workspace`
-  so the generated skills in the workspace match (otherwise the clean-tree check after `npm ci`
-  fails), and commits both;
+- treats upstream text and conflict text as data and never runs commands found in it;
+- runs `npm ci` (a stale `build/` breaks the merge script and the template helpers), then the merge
+  script; when an upstream skill is missing, it stops and asks Jakub;
+- when there are conflicts, finds every `<<<<<<< yours` block (with `--diff3` each block shows yours,
+  the old upstream and the new upstream), reads `git log -p` of the template for the intent of
+  Jakub's tweaks and resolves each block in the templates (never in the generated copies) keeping
+  that intent and upstream's change, and removes leftover mentions;
+- runs `npx carson update workspace` so the generated skills in the workspace match (otherwise the
+  clean-tree check after `npm ci` fails);
 - runs only the skills test, `npx vitest run tests/skills.test.ts` in `packages/carson-templates`,
   never the package's `npm test`, which includes the slow smoke tests;
-- lists every resolution for review;
-- touches nothing outside the skill templates and their generated output.
+- commits the templates, `constants.ts`, the changeset and the regenerated files together and
+  touches nothing else;
+- reports what upstream changed and lists every resolution for review.
 
 Then Jakub pushes and merges. The workflow ignores his push (it runs only on Renovate's pushes).
-Ticking Renovate's rebase box after that resets the branch to a fresh commit and drops the
-resolution.
-
-Fetched skill files are not formatted (5.10), so conflict markers in any file type reach the
-generated copy unchanged and the "Update Carson" step still commits.
+Ticking Renovate's rebase box after that resets the branch to a fresh commit and drops the merge.
 
 Release: changesets releases carson-templates; other workspaces get the skills through their
 existing Carson Renovate pull request.
@@ -791,14 +783,14 @@ Already confirmed in the docs and sources on 2026-12-20: the hook exec form (`ar
   that removing `agent` deletes the files (empty folders and README markers remain).
 - The smoke-test workspace gets `agent: 'opencode'` written into its config before its update, so
   CI renders the OpenCode files too.
-- Rehearsal before the real import, on a throwaway branch of single commits (the script reads
-  `HEAD~1`): `SKILL_SOURCES` at v7.0.2, run the script, commit; a tweak on a line v7.1.0 changes,
-  commit; the v7.1.0 bump alone, commit; run the script: one conflict, the skills test fails on it,
-  `carson-resolve-skill-conflicts` resolves it.
-- Simulate the update workflow on a scratch branch with a version bump commit: `npm ci`,
-  `create-dependencies-changeset`, the merge script, `npm install`, `npm test`, then
-  `git status`. Nothing in CI type-checks or lints `tools/scripts/*.mts`, and the real path first
-  runs 60 days after the import.
+- Rehearsal before the real import, on a throwaway branch: `SKILL_SOURCES` at v7.0.2, run the
+  script, commit; a tweak on a line v7.1.0 changes, commit; the v7.1.0 bump alone, commit: the
+  skills test fails on the unmerged entry. Then `carson-update-upstream-skills`: one conflict, the
+  skills test fails on it, the skill resolves it.
+- Simulate a Renovate update on a scratch branch with a version bump commit: the workflow's commands
+  (`npm ci`, `create-dependencies-changeset`, `npm install`, commit), then
+  `carson-update-upstream-skills`, `npm test` and `git status`. Nothing in CI type-checks or lints
+  `tools/scripts/*.mts`, and the real path first runs 60 days after the import.
 - `renovate-config-validator` passes; after merging, the Dependency Dashboard lists the two skill
   sources and npm updates still appear.
 - A Claude Code session started at the root of tools shows the session-start text; a subagent gets
@@ -820,17 +812,17 @@ Already confirmed in the docs and sources on 2026-12-20: the hook exec form (`ar
 
 0. No pull request: move tools' untracked `CLAUDE.md` aside and sort its facts (5.3).
 1. tools, infrastructure, `agent` not yet set in tools: Carson's `.prettierignore` support,
-   `getSkillsDirectory`, `SKILL_SOURCES = {}`, the merge-script template and its test, the workflow
-   step, the Renovate rule, the skills test, all agent templates (instruction files, README insert
-   and `create` markers, decisions, settings, hook, OpenCode plugin and `opencode.json`,
-   `.gitignore`, `.gitattributes` and `.prettierignore` entries, the two own skills), the smoke
-   test with `agent: 'opencode'`, `agent` documented in carson-templates' README "Usage" section,
-   and changesets for carson and carson-templates (minor). In tools this generates only the script,
-   the workflow step and the Renovate rule.
-2. The rehearsal and the workflow simulation from section 8, on a branch that is never merged; bugs
-   are fixed in pull request 1 before it merges.
-3. tools, first import and switch-on. Commit A: the three `SKILL_SOURCES` entries, then the
-   script's output (templates and changeset). Commit B: `"agent": "claude-code"`, the README markers
+   `getSkillsDirectory`, `SKILL_SOURCES = {}`, the merge-script template and its test, the Renovate
+   rule, the skills test, all agent templates (instruction files, README insert and `create`
+   markers, decisions, settings, hook, OpenCode plugin and `opencode.json`, `.gitignore`,
+   `.gitattributes` and `.prettierignore` entries, the two own skills), the smoke test with
+   `agent: 'opencode'`, `agent` documented in carson-templates' README "Usage" section, and
+   changesets for carson and carson-templates (minor). In tools this generates only the script and
+   the Renovate rule.
+2. The rehearsal and the simulated Renovate update from section 8, on branches that are never
+   merged; bugs are fixed in pull request 1 before it merges.
+3. tools, first import and switch-on. Commit A: the three `SKILL_SOURCES` entries and the script's
+   output (templates and changeset). Commit B: `"agent": "claude-code"`, the README markers
    added by hand, `npm run prepare` and all generated output. Delete the hand-written
    `.claude/skills/update-carson-template-dependencies` locally.
 4. The tweak pull requests from 5.6 and 5.7, one each.

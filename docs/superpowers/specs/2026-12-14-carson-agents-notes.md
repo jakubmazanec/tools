@@ -162,6 +162,13 @@ across workspaces. "The Carson Way."
     to primeradiant.com turned off: generated `.claude/settings.json` sets
     `"env": {"SUPERPOWERS_DISABLE_TELEMETRY": "1"}`, the OpenCode plugin sets the same variable.
     Upstream text stays untouched. Widens D50.
+64. (2026-12-26.) Skill updates are merged by hand, like `carson-update-template-dependencies`: CI
+    only fails (on the skills test) until the merge is done. Jakub checks out Renovate's branch and
+    runs one skill, `carson-update-upstream-skills` (was `carson-resolve-skill-conflicts`), which
+    runs the merge script, resolves conflicts, regenerates and commits. The script looks at the
+    skill folders and the commit in the attribution comment, not at git history, and it never
+    removes or renames a skill folder. Replaces the CI merge in decision 32, the workflow step in
+    decision 37 and steps 4 and 5 of the flow below.
 
 ### Existing Renovate follow-up flow (read 2026-12-19)
 
