@@ -11,5 +11,5 @@ export async function overwriteUsingTemplateRender(
   let to = path.join(basePath, templateRender.attributes.to);
 
   await fs.ensureDir(path.dirname(to));
-  await fs.writeFile(to, await prettify(templateRender.content, to), {encoding: 'utf8'});
+  await fs.writeFile(to, await prettify(templateRender.content, to, basePath), {encoding: 'utf8'});
 }

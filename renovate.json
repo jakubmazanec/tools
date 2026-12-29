@@ -8,7 +8,7 @@
     "replacements:all",
     "workarounds:all"
   ],
-  "enabledManagers": ["npm", "nodenv", "nvm", "github-actions"],
+  "enabledManagers": ["npm", "nodenv", "nvm", "github-actions", "custom.regex"],
   "rangeStrategy": "bump",
   "minimumReleaseAge": "14 days",
   "packageRules": [
@@ -41,9 +41,25 @@
       "matchPackageNames": ["@jakubmazanec/carson", "@jakubmazanec/carson-templates"],
       "groupName": "Carson",
       "separateMajorMinor": false
+    },
+    {
+      "matchManagers": ["custom.regex"],
+      "groupName": "Skills",
+      "minimumReleaseAge": "60 days",
+      "schedule": ["at any time"]
     }
   ],
   "github-actions": {
     "managerFilePatterns": ["/packages/carson-templates/templates/.+\\.ya?ml\\.ejs$/"]
-  }
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^packages/carson-templates/source/constants\\.ts$/"],
+      "matchStrings": [
+        "'(?<depName>[^']+)': \\{\\s*version: '(?<currentValue>[^']+)',\\s*commit: '(?<currentDigest>[0-9a-f]{40})'"
+      ],
+      "datasourceTemplate": "github-tags"
+    }
+  ]
 }

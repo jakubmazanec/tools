@@ -33,12 +33,14 @@
   "dependencies": {
     "fast-glob": "^3.3.3",
     "lodash": "^4.18.1",
-    "semver": "^7.8.5"
+    "semver": "^7.8.5",
+    "simple-git": "^4.0.2"
   },
   "devDependencies": {
     "@jakubmazanec/carson": "^4.0.0",
     "@jakubmazanec/eslint-config": "^6.0.0",
     "@jakubmazanec/fs-utils": "^1.0.0",
+    "@jakubmazanec/template": "^3.0.0",
     "@types/fs-extra": "^11.0.4",
     "@types/lodash": "^4.17.27",
     "@types/node": "^26.6.6",

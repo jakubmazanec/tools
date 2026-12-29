@@ -26,7 +26,7 @@ export async function uninsertUsingTemplateRenderSnapshot(
         );
         let newFile = targetFile.replace(oldContentRegexp, newContent);
 
-        await fs.writeFile(to, await prettify(newFile, to), {encoding: 'utf8'});
+        await fs.writeFile(to, await prettify(newFile, to, basePath), {encoding: 'utf8'});
       }
 
       break;

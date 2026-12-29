@@ -56,6 +56,14 @@ describe.each([
       errors.push(error);
     }
 
+    // Then we turn on the AI agent files, so the OpenCode templates are rendered too.
+    let workspaceConfigPath = path.join(workspacePath, '.carson', 'workspace.json');
+
+    await fs.writeJson(workspaceConfigPath, {
+      ...((await fs.readJson(workspaceConfigPath)) as Record<string, unknown>),
+      agent: 'opencode',
+    });
+
     let workspace = await Workspace.read(workspacePath);
 
     // Then we create all projects; be aware that if projectTemplateIds.length is greater than 1,

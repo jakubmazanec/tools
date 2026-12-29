@@ -20,9 +20,11 @@ export async function mergeUsingTemplateRender(templateRender: TemplateRender, b
         let fileToMerge = json.parse<Json>(templateRender.content);
         let newFile = JSON.stringify(merge(targetFile, fileToMerge), null, 2);
 
-        await fs.writeFile(to, await prettify(newFile, to), {encoding: 'utf8'});
+        await fs.writeFile(to, await prettify(newFile, to, basePath), {encoding: 'utf8'});
       } else {
-        await fs.writeFile(to, await prettify(templateRender.content, to), {encoding: 'utf8'});
+        await fs.writeFile(to, await prettify(templateRender.content, to, basePath), {
+          encoding: 'utf8',
+        });
       }
 
       break;
@@ -34,9 +36,11 @@ export async function mergeUsingTemplateRender(templateRender: TemplateRender, b
         let fileToMerge = yaml.parse(templateRender.content) as unknown;
         let newFile = yaml.stringify(merge(targetFile, fileToMerge));
 
-        await fs.writeFile(to, await prettify(newFile, to), {encoding: 'utf8'});
+        await fs.writeFile(to, await prettify(newFile, to, basePath), {encoding: 'utf8'});
       } else {
-        await fs.writeFile(to, await prettify(templateRender.content, to), {encoding: 'utf8'});
+        await fs.writeFile(to, await prettify(templateRender.content, to, basePath), {
+          encoding: 'utf8',
+        });
       }
 
       break;

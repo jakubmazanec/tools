@@ -270,3 +270,15 @@ tests/**/__screenshots__/
 ## Build folders
 apps/**/<%- BUILD_DIRECTORY %>
 packages/**/<%- BUILD_DIRECTORY %>
+<% if (workspace.config.agent) { -%>
+
+# AI agents
+.worktrees/
+.superpowers/
+docs/replan/
+<% if (workspace.config.agent === 'claude-code') { -%>
+.claude/worktrees/
+**/.claude/settings.local.json
+CLAUDE.local.md
+<% } -%>
+<% } -%>

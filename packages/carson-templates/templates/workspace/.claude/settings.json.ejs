@@ -1,0 +1,37 @@
+---
+to: '.claude/settings.json'
+if: <%- workspace.config.agent === 'claude-code' %>
+strategy: overwrite
+---
+<%
+let hook = '${CLAUDE_PROJECT_DIR}/.claude/hooks/carson-session-start.mjs';
+let settings = {
+  attribution: {commit: '', pr: '', sessionUrl: false},
+  env: {
+    CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY: '1',
+    DISABLE_ERROR_REPORTING: '1',
+    DISABLE_FEEDBACK_COMMAND: '1',
+    DISABLE_TELEMETRY: '1',
+    SUPERPOWERS_DISABLE_TELEMETRY: '1',
+  },
+  worktree: {baseRef: 'head'},
+  enabledPlugins: {
+    'superpowers@superpowers-marketplace': false,
+    'superpowers@claude-plugins-official': false,
+    'superpowers@synced': false,
+    'ponytail@ponytail': false,
+    'ponytail@synced': false,
+    'replan@claude-replan': false,
+  },
+  hooks: {
+    SessionStart: [
+      {
+        matcher: 'startup|clear|compact',
+        hooks: [{type: 'command', command: 'node', args: [hook]}],
+      },
+    ],
+    SubagentStart: [{hooks: [{type: 'command', command: 'node', args: [hook, 'subagent']}]}],
+  },
+};
+-%>
+<%- JSON.stringify(settings) %>

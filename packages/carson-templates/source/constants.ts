@@ -23,6 +23,11 @@ export const CHANGELOG_PACKAGE_NAME = '@jakubmazanec/changesets-changelog';
 export const MAIN_BRANCH_NAMES = new Set(['main', 'master']);
 export const DEVELOPMENT_BRANCH_NAMES = new Set(['dev', 'develop', 'development']);
 
+export const AGENT_FILES: Record<string, {instructionsFile: string; skillsDirectory: string}> = {
+  'claude-code': {instructionsFile: 'CLAUDE.md', skillsDirectory: '.claude/skills'},
+  opencode: {instructionsFile: 'AGENTS.md', skillsDirectory: '.opencode/skills'},
+};
+
 export const LINT_IGNORES = [
   '.cache/**',
   '.turbo/**',
@@ -187,6 +192,18 @@ export const DEPENDENCY_VERSIONS: Record<string, string> = {
 // the `node` and `npm` literals above only mark the major version for
 // `create-dependencies-changeset.mts`; templates require what this package itself requires
 Object.assign(DEPENDENCY_VERSIONS, templatesPackageJson.engines);
+
+export type SkillSource = {
+  version?: string;
+  commit: string;
+  path?: string;
+  skills: Record<string, string>;
+};
+export type SkillSources = Record<string, SkillSource>;
+
+export const SESSION_START_SKILL_NAME = 'carson-use-skills';
+
+export const SKILL_SOURCES: SkillSources = {};
 
 // tests
 export const TEST_GLOB = 'tests/**/*.test.?(c|m)[jt]s?(x)';

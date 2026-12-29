@@ -26,7 +26,7 @@ export async function unmergeUsingTemplateRenderSnapshot(
       let fileToMerge = json.parse<Json>(templateRenderSnapshot.content);
       let newFile = JSON.stringify(unmerge(targetFile, fileToMerge));
 
-      await fs.writeFile(to, await prettify(newFile, to), {encoding: 'utf8'});
+      await fs.writeFile(to, await prettify(newFile, to, outputPath), {encoding: 'utf8'});
 
       break;
     }
@@ -36,7 +36,7 @@ export async function unmergeUsingTemplateRenderSnapshot(
       let fileToMerge = yaml.parse(templateRenderSnapshot.content) as unknown;
       let newFile = yaml.stringify(unmerge(targetFile, fileToMerge));
 
-      await fs.writeFile(to, await prettify(newFile, to), {encoding: 'utf8'});
+      await fs.writeFile(to, await prettify(newFile, to, outputPath), {encoding: 'utf8'});
 
       break;
     }
