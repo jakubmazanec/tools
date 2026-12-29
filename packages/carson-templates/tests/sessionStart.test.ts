@@ -109,7 +109,13 @@ describe('session start', () => {
     expect(render?.to).toBe('.claude/settings.json');
     expect(JSON.parse(render?.content ?? '')).toEqual({
       attribution: {commit: '', pr: '', sessionUrl: false},
-      env: {SUPERPOWERS_DISABLE_TELEMETRY: '1'},
+      env: {
+        CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY: '1',
+        DISABLE_ERROR_REPORTING: '1',
+        DISABLE_FEEDBACK_COMMAND: '1',
+        DISABLE_TELEMETRY: '1',
+        SUPERPOWERS_DISABLE_TELEMETRY: '1',
+      },
       worktree: {baseRef: 'head'},
       enabledPlugins: {
         'superpowers@superpowers-marketplace': false,
@@ -143,6 +149,7 @@ describe('session start', () => {
       $schema: 'https://opencode.ai/config.json',
       instructions: ['README.md'],
       plugins: ['-superpowers', '-ponytail'],
+      share: 'disabled',
     });
   });
 

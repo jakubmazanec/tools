@@ -170,7 +170,7 @@ companion helper for the other tool-specific paths if the builder needs one.
 | Decision records | `decisions/template.md` | same |
 | Skills | `.claude/skills/carson-*/` | `.opencode/skills/carson-*/` |
 | Session-start text | hooks in `.claude/settings.json`, script `.claude/hooks/carson-session-start.mjs` | plugin `.opencode/plugins/carson.js` |
-| Settings | `.claude/settings.json` (`overwrite`; attribution, worktree base, personal plugins off) | `opencode.json` (`overwrite`; `instructions`, personal plugins off) |
+| Settings | `.claude/settings.json` (`overwrite`; attribution, telemetry off, worktree base, personal plugins off) | `opencode.json` (`overwrite`; `instructions`, personal plugins off, session sharing off) |
 | `.gitignore` section | `.worktrees/`, `.superpowers/`, `docs/replan/`, `.claude/worktrees/`, `**/.claude/settings.local.json`, `CLAUDE.local.md` | `.worktrees/`, `.superpowers/`, `docs/replan/` |
 | `.prettierignore` entries | the fetched upstream skill folders (5.10) | same, under `.opencode/skills/` |
 | `.gitattributes` | `* text=auto eol=lf` (5.8) | same |
@@ -348,7 +348,13 @@ Claude Code: `.claude/settings.json` (`overwrite`, D60; built with `JSON.stringi
 ```json
 {
   "attribution": {"commit": "", "pr": "", "sessionUrl": false},
-  "env": {"SUPERPOWERS_DISABLE_TELEMETRY": "1"},
+  "env": {
+    "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY": "1",
+    "DISABLE_ERROR_REPORTING": "1",
+    "DISABLE_FEEDBACK_COMMAND": "1",
+    "DISABLE_TELEMETRY": "1",
+    "SUPERPOWERS_DISABLE_TELEMETRY": "1"
+  },
   "worktree": {"baseRef": "head"},
   "enabledPlugins": {
     "superpowers@superpowers-marketplace": false,
@@ -699,8 +705,8 @@ Windows), so sharing `node_modules` with the main checkout would build against t
 ### 5.9 Settings
 
 `.claude/settings.json` gets `attribution` (empty commit and pull request text, no session URL),
-`env` turning off the visual companion's logo request (D63), the worktree base (5.8) and
-`enabledPlugins` switching off personal superpowers, ponytail and
+`env` turning off telemetry (D65) and the visual companion's logo request (D63), the worktree base
+(5.8) and `enabledPlugins` switching off personal superpowers, ponytail and
 claude-replan plugins (D50, D53). Personal preferences, other plugins and permission settings stay
 in each person's own settings.
 
@@ -724,11 +730,22 @@ settings' `env` sets it, so the page shows the logo as text and makes no externa
 upstream text stays untouched. The OpenCode plugin sets the same variable in `process.env` during
 `setup`.
 
-OpenCode 2: `opencode.json` gets `"$schema": "https://opencode.ai/config.json"` and
-`"plugins": ["-superpowers", "-ponytail"]` next to `instructions` (a `-` prefix disables a plugin;
-project config applies after global config; the version 1 key `plugin`, which Jakub's global config
-uses, is still read and merged). The ID is the plugin's own `id` (`superpowers` and `ponytail` in
-their plugin files), confirmed in OpenCode's source and docs.
+Telemetry (D65): `env` also sets four variables to `"1"`. `DISABLE_TELEMETRY` stops usage metrics;
+`DISABLE_ERROR_REPORTING` stops error reports; `DISABLE_FEEDBACK_COMMAND` disables `/feedback`,
+`/bug` and `/share`; `CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY` stops the survey prompts.
+`DISABLE_TELEMETRY` also makes features such as `/ultrareview`, `/ship`, `/steward` and `/restart`
+unavailable. `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` and `CLAUDE_CODE_DISABLE_FEATURE_FLAGS` are
+left out: they stop no further telemetry and turn off Remote Control. Anyone who wants a feature
+back sets the variable to `""` in `.claude/settings.local.json`.
+
+OpenCode 2: `opencode.json` gets `"$schema": "https://opencode.ai/config.json"`,
+`"plugins": ["-superpowers", "-ponytail"]` and `"share": "disabled"` next to `instructions` (a `-`
+prefix disables a plugin; project config applies after global config; the version 1 key `plugin`,
+which Jakub's global config uses, is still read and merged). The ID is the plugin's own `id`
+(`superpowers` and `ponytail` in their plugin files), confirmed in OpenCode's source and docs.
+`share: "disabled"` prevents uploading sessions to OpenCode's share service. OpenCode has no usage
+tracking of its own; its update check can only be turned off in personal config, so the repository
+can't do it.
 
 ### 5.10 Formatting of fetched skills
 

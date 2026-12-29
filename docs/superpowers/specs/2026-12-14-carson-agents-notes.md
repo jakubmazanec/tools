@@ -169,6 +169,10 @@ across workspaces. "The Carson Way."
     skill folders and the commit in the attribution comment, not at git history, and it never
     removes or renames a skill folder. Replaces the CI merge in decision 32, the workflow step in
     decision 37 and steps 4 and 5 of the flow below.
+65. (2026-12-29.) Sessions send no telemetry from Claude Code or OpenCode. Generated
+    `.claude/settings.json` sets `DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`,
+    `DISABLE_FEEDBACK_COMMAND` and `CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY` to `"1"` in `env`; generated
+    `opencode.json` sets `"share": "disabled"`. Widens D63.
 
 ### Existing Renovate follow-up flow (read 2026-12-19)
 

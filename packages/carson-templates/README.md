@@ -60,6 +60,10 @@ plugins, because they would add their own session-start text next to the reposit
 settings in `.claude/settings.local.json`: setting one of those plugins to `true` there turns it
 back on, and `"disableAllHooks": true` turns off the repository's hooks.
 
+The generated settings also turn off telemetry, error reports and feedback surveys, which makes some
+Claude Code features unavailable. To undo one of these, set its variable from `env` in
+`.claude/settings.json` to `""` in `.claude/settings.local.json`.
+
 Removing `agent` deletes the generated files at the next update. Empty folders and the README
 markers stay.
 
